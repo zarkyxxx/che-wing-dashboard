@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Che-wing Industries</title>
+<meta name="theme-color" content="#1C0017">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Che-wing">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../img/groupe.png">
+<link rel="apple-touch-icon" href="../img/groupe.png">
+<link rel="stylesheet" href="../commun/polices/b_bagel.css">
+<link rel="stylesheet" href="../commun/polices/b_parkinsans.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="vue" id="commun">
+  <header class="affiche">
+    <div class="barre"><a class="marque" href="#" data-vers="accueil">Che-wing Industries</a><p class="devise" lang="en">We chew gum and create worlds.</p></div>
+    <h1 class="bandeau" id="bandeau"></h1>
+    <div class="scene" id="scene"><p class="dit" id="dit"><strong>Une seconde</strong> <span>on gonfle les chiffres…</span></p><p class="etat" id="etat"></p></div>
+  </header>
+  <main class="feuille">
+    <div id="p-accueil"></div>
+    <div id="p-journal" hidden><div id="ecran-journal"></div></div>
+    <div id="p-comparer" hidden><div id="ecran-comparer"></div></div>
+  </main>
+</div>
+<div class="vue" id="jeu" hidden></div>
+<nav class="menu" aria-label="Menu">
+  <a href="#" data-vers="accueil">Accueil</a>
+  <a href="#" data-vers="journal">Journal</a>
+  <a href="#" data-vers="comparer">Comparer</a>
+  <button type="button" data-cherche>Chercher <kbd>/</kbd></button>
+</nav>
+<noscript><p style="padding:20px;color:#FEF8E8">Cette page a besoin de JavaScript.</p></noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>

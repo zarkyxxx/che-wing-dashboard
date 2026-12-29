@@ -33,7 +33,8 @@ export const f = {
   jour: (t) => new Date(t).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }),
   jourCourt: (t) => new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }),
   // jour complet le plus récent (Roblox compte en jours UTC) : « hier », « avant-hier » ou « le 28 déc. »
-  quel: (t) => { const d = new Date(t).toISOString().slice(0, 10), l = (k) => { const x = new Date(Date.now() - k * J); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; }; return d === l(0) ? 'aujourd’hui' : d === l(1) ? 'hier' : d === l(2) ? 'avant-hier' : 'le ' + new Date(t + 12 * H).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }); },
+  // (30/12) un point de journée (0 h UTC pile) garde sa date ; un instant prend la date d'ici, sinon entre 0 h et 1 h « aujourd'hui » devenait « hier »
+  quel: (t) => { const ici = new Date(t), d = t % J === 0 ? ici.toISOString().slice(0, 10) : `${ici.getFullYear()}-${String(ici.getMonth() + 1).padStart(2, '0')}-${String(ici.getDate()).padStart(2, '0')}`, l = (k) => { const x = new Date(Date.now() - k * J); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; }; return d === l(0) ? 'aujourd’hui' : d === l(1) ? 'hier' : d === l(2) ? 'avant-hier' : 'le ' + new Date(t + 12 * H).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }); },
   ilya: (t) => { const s = Math.max(0, (Date.now() - t) / 1e3); return s < 50 ? 'à l’instant' : s < 3600 ? 'il y a ' + Math.round(s / 60) + ' min' : s < 86400 ? 'il y a ' + Math.round(s / 3600) + ' h' : 'il y a ' + Math.round(s / 86400) + ' j'; },
 };
 export const propre = (n) => n.replace(/\[[^\]]*\]/g, '').replace(/[\p{Extended_Pictographic}\uFE0F⚡]/gu, '').replace(/\s+/g, ' ').trim() || n;
@@ -44,6 +45,8 @@ const der = (L) => (L.length ? L[L.length - 1][1] : null), moy = (L) => (L.lengt
 const minuit = () => new Date().setHours(0, 0, 0, 0);
 function courbeH(nous, eux) { // pics heure par heure : Roblox d'abord, puis nos relevés
   const m = new Map(); for (const [t, v] of eux) m.set(Math.floor(t / H), v); for (const [k, v] of nous) m.set(k, Math.max(v, m.get(k) ?? 0)); return [...m].sort((a, b) => a[0] - b[0]).map(([k, v]) => [k * H, Math.round(v)]); }
+// (30/12) les heures de Roblox sont des pics d'une heure entière : la valeur « à cette heure-ci » se lit entre les deux milieux d'heure voisins, sans saut à la demie
+function entre(L, t) { const u = t - H / 2, a = L.find((p) => p[0] <= u && u < p[0] + H), b = a && L.find((p) => p[0] === a[0] + H); return a ? [t, Math.round(b ? a[1] + (b[1] - a[1]) * ((u - a[0]) / H) : a[1])] : null; }
 function pres(L, t, tol) { let b = null; for (const p of L) if (Math.abs(p[0] - t) <= tol && (!b || Math.abs(p[0] - t) < Math.abs(b[0] - t))) b = p; return b; }
 
 export async function charge() {
@@ -81,8 +84,8 @@ export async function charge() {
   if (m.ouvert) { const add = (k) => { const x = new Map(); for (const g of m.jeux) for (const [t, v] of g.prive[k]) x.set(t, (x.get(t) || 0) + v); return [...x].sort((a, b) => a[0] - b[0]); }; m.total.robux = add('robux'); m.total.joueurs = add('joueurs'); const s = (k) => m.jeux.reduce((a, g) => a + (g.resume?.[k] || 0), 0); m.total.robuxAuj = s('robuxAuj'); m.total.robuxHier = der(m.total.robux); m.total.robux7 = s('robux7'); m.total.joueursHier = der(m.total.joueurs); m.total.quand = m.total.joueurs.length ? f.quel(m.total.joueurs[m.total.joueurs.length - 1][0]) : null; m.total.pub7 = m.jeux.reduce((a, g) => a + (g.resume?.pub7.depense || 0), 0); }
   const suivi = {}; m.sur = (k, fn) => { (suivi[k] ||= []).push(fn); return m; }; const dis = (k) => (suivi[k] || []).forEach((fn) => fn(m));
 
-  m.recalcule = () => { const t = Date.now(); for (const g of m.jeux) { g.pic24 = Math.max(g.enligne, ...g.heures.filter((p) => p[0] > t - J - H).map((p) => p[1])); const a = pres(g.releves, t - J, 12e5) || pres(g.heures, t - J, H); g.hier = a ? a[1] : null; g.delta = g.hier >= 5 ? g.enligne / g.hier - 1 : null; g.actif = g.enligne > 0; if (g.enligne > g.record.v) g.record = { v: g.enligne, t }; }
-    const o = m.total; o.enligne = m.jeux.reduce((a, g) => a + g.enligne, 0); o.visites = m.jeux.reduce((a, g) => a + g.visites, 0); const a = pres(o.releves, t - J, 12e5) || pres(o.heures, t - J, H); o.hier = a ? a[1] : null; o.delta = o.hier >= 5 ? o.enligne / o.hier - 1 : null; o.pic24 = Math.max(o.enligne, ...o.heures.filter((p) => p[0] > t - J - H).map((p) => p[1])); o.record = o.picsJour.reduce((x, p) => (p[1] > x.v ? { v: p[1], t: p[0] } : x), { v: o.enligne, t }); for (const g of m.jeux) if (g.record.v > o.record.v) o.record = { ...g.record };
+  m.recalcule = () => { const t = Date.now(); for (const g of m.jeux) { g.pic24 = Math.max(g.enligne, ...g.heures.filter((p) => p[0] > t - J - H).map((p) => p[1])); const a = pres(g.releves, t - J, 12e5) || entre(g.heures, t - J); g.hier = a ? a[1] : null; g.delta = g.hier >= 5 ? g.enligne / g.hier - 1 : null; g.actif = g.enligne > 0; if (g.enligne > g.record.v) g.record = { v: g.enligne, t }; }
+    const o = m.total; o.enligne = m.jeux.reduce((a, g) => a + g.enligne, 0); o.visites = m.jeux.reduce((a, g) => a + g.visites, 0); const a = pres(o.releves, t - J, 12e5) || entre(o.heures, t - J); o.hier = a ? a[1] : null; o.delta = o.hier >= 5 ? o.enligne / o.hier - 1 : null; o.pic24 = Math.max(o.enligne, ...o.heures.filter((p) => p[0] > t - J - H).map((p) => p[1])); o.record = o.picsJour.reduce((x, p) => (p[1] > x.v ? { v: p[1], t: p[0] } : x), { v: o.enligne, t }); for (const g of m.jeux) if (g.record.v > o.record.v) o.record = { ...g.record };
     m.jeux.sort((x, y) => y.enligne - x.enligne || (y.resume?.joueursHier || 0) - (x.resume?.joueursHier || 0) || y.visites - x.visites); m.phrases = phrases(m); };
   m.recalcule();
 
