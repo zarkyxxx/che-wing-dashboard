@@ -1,0 +1,36 @@
+# Relève les chiffres toutes les 10 minutes environ (GitHub peut prendre du retard) et les range dans la branche « donnees ».
+name: Relevé
+on:
+  schedule:
+    - cron: '4-59/10 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: releve
+  cancel-in-progress: false
+jobs:
+  releve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v7
+      - name: Relever et enregistrer
+        env:
+          ROBLOX_CLE: ${{ secrets.ROBLOX_CLE }}
+        run: |
+          git config --global user.name 'releve'
+          git config --global user.email 'actions@users.noreply.github.com'
+          D="$RUNNER_TEMP/donnees"
+          for essai in 1 2 3; do
+            rm -rf "$D"; git worktree prune
+            git fetch --depth 1 origin donnees
+            AVANT=$(git rev-parse FETCH_HEAD)
+            git worktree add --detach "$D" FETCH_HEAD
+            DONNEES="$D" node outils/releve.mjs
+            cd "$D"; git checkout -q --orphan "neuf$essai"; git add -A; git commit -q -m 'relevé'
+            # un seul enregistrement dans la branche : l'historique ne grossit pas. Refusé si quelqu'un a écrit entre-temps, alors on recommence.
+            if git push --force-with-lease=donnees:"$AVANT" origin "HEAD:donnees"; then exit 0; fi
+            cd "$GITHUB_WORKSPACE"; sleep 5
+          done
+          exit 1

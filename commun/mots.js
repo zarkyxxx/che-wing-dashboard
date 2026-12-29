@@ -1,0 +1,20 @@
+// Chaque chiffre expliqué en une phrase simple.
+export const MOTS = {
+  enligne: 'Le nombre de personnes qui jouent en ce moment même.',
+  pic24: 'Le plus grand nombre de joueurs en même temps depuis 24 heures.',
+  record: 'Le plus grand nombre de joueurs en même temps jamais relevé (Roblox garde 28 jours, puis notre propre historique prend le relais).',
+  joueurs: 'Le nombre de personnes différentes qui ont joué dans la journée. Quelqu’un qui revient trois fois compte une seule fois.',
+  visites: 'Le compteur affiché sur la page du jeu. Il monte à chaque connexion, et aussi à chaque changement de lieu dans le jeu.',
+  aime: 'La part de pouces levés parmi tous les votes.',
+  favoris: 'Le nombre de personnes qui ont mis le jeu en favori.',
+  temps: 'Le temps passé dans le jeu par joueur sur une journée, en moyenne.',
+  partie: 'La durée moyenne d’une connexion, de l’arrivée au départ.',
+  retour1: 'Sur 100 nouveaux joueurs, combien reviennent le lendemain. C’est le chiffre qui compte le plus pour que Roblox montre le jeu.',
+  retour7: 'Sur 100 nouveaux joueurs, combien reviennent une semaine plus tard.',
+  robux: 'Les Robux gagnés par le groupe, une fois la part de Roblox enlevée.',
+  payeurs: 'Le nombre de personnes qui ont acheté quelque chose dans la journée.',
+  sources: 'Par où les joueurs sont arrivés pendant les 7 derniers jours.',
+  pubVues: 'Le nombre de fois où une image de pub a été affichée.',
+  pubClics: 'Le nombre de fois où quelqu’un a cliqué sur la pub.',
+  pubDepense: 'Ce que la pub a coûté. Un crédit de pub vaut un dollar.',
+};

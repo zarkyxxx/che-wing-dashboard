@@ -1,0 +1,57 @@
+// Relève les chiffres du groupe et écrit donnees/*.json. Tourne tout seul sur GitHub (.github/workflows/releve.yml).
+//   public.json : ce que tout le monde peut voir sur Roblox.  ccu.json : l'historique des joueurs en ligne que NOUS enregistrons.
+//   prive.json  : Robux, temps de jeu, retours, pub… CHIFFRÉ (coffre.mjs). Seulement si la clé Roblox en lecture seule (ROBLOX_CLE) est là.
+import fs from 'node:fs'; import path from 'node:path'; import { ferme } from './coffre.mjs';
+const GROUPE = 148340074, ICI = path.dirname(new URL(import.meta.url).pathname.replace(/^\/(\w:)/, '$1')), D = process.env.DONNEES || path.join(ICI, '../../donnees');
+const lis = (f, d) => { try { return JSON.parse(fs.readFileSync(path.join(D, f), 'utf8')); } catch { return d; } };
+const ecris = (f, o) => { fs.mkdirSync(D, { recursive: true }); fs.writeFileSync(path.join(D, f), JSON.stringify(o)); };
+const dors = (ms) => new Promise((r) => setTimeout(r, ms));
+async function J(u, o) { for (let k = 0; ; k++) { try { const r = await fetch(u, { signal: AbortSignal.timeout(15000), ...o }); if (r.ok) return await r.json(); if (k >= 4 || (r.status < 500 && r.status !== 429)) throw new Error(r.status + ' ' + u.slice(0, 90)); } catch (e) { if (k >= 4 || /^4(?!29)/.test(e.message)) throw e; } await dors(1500 * (k + 1)); } }
+
+async function publics() {
+  const L = []; let cur = '';
+  do { const r = await J(`https://games.roblox.com/v2/groups/${GROUPE}/gamesV2?accessFilter=Public&limit=50&sortOrder=Asc${cur ? '&cursor=' + cur : ''}`); L.push(...r.data); cur = r.nextPageCursor; } while (cur);
+  const ids = L.map((x) => x.id).join(',');
+  const [g, v, ic, th, gr, gi] = await Promise.all([J('https://games.roblox.com/v1/games?universeIds=' + ids), J('https://games.roblox.com/v1/games/votes?universeIds=' + ids),
+    J(`https://thumbnails.roblox.com/v1/games/icons?universeIds=${ids}&size=512x512&format=Png`), J(`https://thumbnails.roblox.com/v1/games/multiget/thumbnails?universeIds=${ids}&countPerUniverse=1&defaults=true&size=768x432&format=Png`),
+    J('https://groups.roblox.com/v1/groups/' + GROUPE), J(`https://thumbnails.roblox.com/v1/groups/icons?groupIds=${GROUPE}&size=420x420&format=Png`)]);
+  const avant = lis('public.json', { jeux: [] });
+  return { maj: new Date().toISOString(), groupe: { nom: gr.name, devise: gr.description, membres: gr.memberCount, logo: gi.data[0]?.imageUrl || avant.groupe?.logo || null },
+    jeux: g.data.map((x) => { const w = v.data.find((y) => y.id === x.id) || {}, a = avant.jeux.find((y) => y.id === x.id) || {};
+      return { id: x.id, place: x.rootPlaceId, nom: x.name, cree: x.created, modifie: x.updated, enligne: x.playing, visites: x.visits, favoris: x.favoritedCount, plus: w.upVotes || 0, moins: w.downVotes || 0,
+        icone: ic.data.find((y) => y.targetId === x.id)?.imageUrl || a.icone || null, mini: th.data.find((y) => y.universeId === x.id)?.thumbnails?.[0]?.imageUrl || a.mini || null }; }) };
+}
+
+// s : un point par relevé pendant 3 jours [minute, joueurs, visites] ; h : le plus haut de chaque heure pendant 45 jours ; j : le plus haut de chaque jour ; r : record
+function historique(p) {
+  const H = lis('ccu.json', { depuis: p.maj, jeux: {} }), t = Date.parse(p.maj), m = Math.floor(t / 6e4), he = Math.floor(t / 36e5), jo = p.maj.slice(0, 10);
+  const pose = (cle, v, vis) => { const x = (H.jeux[cle] ||= { s: [], h: [], j: [], r: [0, 0] });
+    x.s = x.s.filter((a) => a[0] > m - 4320 && a[0] !== m); x.s.push(vis === undefined ? [m, v] : [m, v, vis]);
+    const haut = (L, k, max) => { const d = L[L.length - 1]; if (d && d[0] === k) d[1] = Math.max(d[1], v); else L.push([k, v]); if (L.length > max) L.splice(0, L.length - max); };
+    haut(x.h, he, 1080); haut(x.j, jo, 2000); if (v > x.r[0]) x.r = [v, m]; };
+  for (const g of p.jeux) pose(g.id, g.enligne, g.visites);
+  pose('total', p.jeux.reduce((a, g) => a + g.enligne, 0), p.jeux.reduce((a, g) => a + g.visites, 0)); return H;
+}
+
+export const MESURES = [['DailyActiveUsers', 'D', 28], ['Visits', 'D', 28], ['AveragePlayTimeMinutesPerDAU', 'D', 28], ['AverageSessionLengthMinutes', 'D', 28], ['ForwardD1Retention', 'D', 28], ['ForwardD7Retention', 'D', 28], ['DailyRevenue', 'D', 28], ['PayingUsers', 'D', 28],
+  ['SponsoredAdsClicks', 'D', 28], ['SponsoredAdsImpressions', 'D', 28], ['SponsoredAdsSpendUsd', 'D', 28], ['PeakConcurrentPlayers', 'D', 27], ['PeakConcurrentPlayers', 'H', 7], ['ItemMonetizationRevenue', 'H', 7]];
+async function prives(ids, cle) {
+  const B = 'https://apis.roblox.com/analytics-query-api/', T = { 'x-api-key': cle, 'Content-Type': 'application/json' }, fin = new Date(Math.ceil(Date.now() / 36e5) * 36e5), z = (d) => d.toISOString().slice(0, 19) + 'Z'; let refus = 0;
+  const demande = async (id, corps) => { let r = await J(`${B}v1/universes/${id}/metrics`, { method: 'POST', headers: T, body: JSON.stringify(corps) }); for (let k = 0; k < 12 && !r.done; k++) { await dors(1500); r = await J(B + r.path, { headers: T }); } if (r.error || !r.done) throw new Error('requête ' + (r.error?.code || 'trop longue')); return r.response?.values || []; };
+  const o = {}, file = ids.flatMap((id) => [...MESURES.map((m) => [id, m]), [id, ['Sources']]]);
+  await Promise.all([1, 2, 3].map(async () => { while (file.length) { const [id, [m, g, j]] = file.shift(); const x = (o[id] ||= {});
+    try {
+      if (m === 'Sources') { const f = new Date(Math.floor(Date.now() / 864e5) * 864e5); x.Sources = (await demande(id, { metric: 'UniqueUsersWithPlaySessions', granularity: 'None', breakdown: ['AcquisitionSource'], startTime: z(new Date(f - 7 * 864e5)), endTime: z(f) })).map((v) => [v.breakdowns[0].value, v.dataPoints[0]?.value || 0]); continue; }
+      const pas = g === 'H' ? 36e5 : 864e5, deb = g === 'H' ? new Date(fin - j * 864e5) : new Date(Math.floor(Date.now() / 864e5 - j) * 864e5), a = [];
+      for (const p of (await demande(id, { metric: m, granularity: g === 'H' ? 'OneHour' : 'OneDay', startTime: z(deb), endTime: z(fin) }))[0]?.dataPoints || []) a[Math.round((Date.parse(p.time) - deb) / pas)] = Math.round(p.value * 1e4) / 1e4;
+      x[m + g] = [deb.toISOString().slice(0, 13), Array.from(a, (v) => v ?? null)];
+    } catch (e) { x[m + g] = null; if (/^40[13]/.test(e.message)) refus++; } } }));
+  if (refus > ids.length * 8) throw new Error('clé Roblox refusée (droits ou jeux manquants)'); return { maj: new Date().toISOString(), jeux: o };
+}
+
+if (process.argv[1] && import.meta.url.endsWith(path.basename(process.argv[1]))) {
+  const p = await publics(); ecris('public.json', p); const H = historique(p); ecris('ccu.json', H); console.log(p.jeux.length + ' jeux, ' + p.jeux.reduce((a, g) => a + g.enligne, 0) + ' en ligne');
+  const etat = lis('etat.json', {}), cle = (process.env.ROBLOX_CLE || '').trim(), vieux = Date.now() - Date.parse(lis('prive.json', {}).maj || 0);
+  etat.cle = !!cle; if (cle && vieux > 25 * 6e4) { try { ecris('prive.json', await ferme(await prives(p.jeux.map((x) => x.id), cle), JSON.parse(fs.readFileSync(path.join(ICI, 'cle_publique.json'), 'utf8')))); etat.erreur = null; console.log('chiffres privés : à jour (chiffrés)'); } catch (e) { etat.erreur = String(e.message).slice(0, 120); console.log('chiffres privés : ' + etat.erreur); } }
+  etat.maj = p.maj; ecris('etat.json', etat);
+}
