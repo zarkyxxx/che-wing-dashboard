@@ -51,6 +51,8 @@ async function prives(ids, cle) {
 
 if (process.argv[1] && import.meta.url.endsWith(path.basename(process.argv[1]))) {
   const p = await publics(); ecris('public.json', p); const H = historique(p); ecris('ccu.json', H); console.log(p.jeux.length + ' jeux, ' + p.jeux.reduce((a, g) => a + g.enligne, 0) + ' en ligne');
+  // dates de mise à jour vues chez Roblox : une ligne par changement (les notes des IA sont dans la branche « journal »)
+  const V = lis('versions.json', {}); for (const g of p.jeux) { const L = (V[g.id] ||= []), t = Date.parse(g.modifie); if (t && !L.some((x) => Math.abs((x[0] || x) - t) < 6e4)) L.push([t]); if (L.length > 400) L.splice(0, L.length - 400); } ecris('versions.json', V);
   const etat = lis('etat.json', {}), cle = (process.env.ROBLOX_CLE || '').trim(), vieux = Date.now() - Date.parse(lis('prive.json', {}).maj || 0);
   etat.cle = !!cle; if (cle && vieux > 25 * 6e4) { try { ecris('prive.json', await ferme(await prives(p.jeux.map((x) => x.id), cle), JSON.parse(fs.readFileSync(path.join(ICI, 'cle_publique.json'), 'utf8')))); etat.erreur = null; console.log('chiffres privés : à jour (chiffrés)'); } catch (e) { etat.erreur = String(e.message).slice(0, 120); console.log('chiffres privés : ' + etat.erreur); } }
   etat.maj = p.maj; ecris('etat.json', etat);

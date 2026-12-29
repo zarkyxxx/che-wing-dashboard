@@ -18,7 +18,7 @@ async function ouvre(f, pu, d) {
   const clair = await S.decrypt({ name: 'AES-GCM', iv: un(f.iv) }, a, un(f.c));
   return JSON.parse(await new Response(new Blob([clair]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
 }
-const lis = async (f) => { try { const r = await fetch(BASE + f + '?' + Math.floor(Date.now() / 6e4), { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch { return null; } };
+const lis = async (f, base = BASE) => { try { const r = await fetch(base + f + '?' + Math.floor(Date.now() / 6e4), { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch { return null; } };
 
 // ---------- mise en forme (français)
 const nf = new Intl.NumberFormat('fr-FR');
@@ -47,7 +47,7 @@ function courbeH(nous, eux) { // pics heure par heure : Roblox d'abord, puis nos
 function pres(L, t, tol) { let b = null; for (const p of L) if (Math.abs(p[0] - t) <= tol && (!b || Math.abs(p[0] - t) < Math.abs(b[0] - t))) b = p; return b; }
 
 export async function charge() {
-  const [pub, ccu, etat, coffre, pu] = await Promise.all([lis('public.json'), lis('ccu.json'), lis('etat.json'), lis('prive.json'), fetch(PUBLIQUE).then((r) => r.json()).catch(() => null)]);
+  const [pub, ccu, etat, coffre, vers, jou, pu] = await Promise.all([lis('public.json'), lis('ccu.json'), lis('etat.json'), lis('prive.json'), lis('versions.json'), lis('journal.json', LOCAL ? '/donnees/' : BASE.replace('/donnees/', '/journal/')), fetch(PUBLIQUE).then((r) => r.json()).catch(() => null)]);
   if (!pub) throw new Error('Impossible de charger les chiffres. Vérifie ta connexion.');
   let pr = null, mauvaise = false; const c = cle(); if (c && coffre && pu) { try { pr = await ouvre(coffre, pu, c); } catch { mauvaise = true; } }
   const m = { maj: Date.parse(pub.maj), direct: null, majPrive: pr ? Date.parse(pr.maj) : null, ouvert: !!pr, mauvaiseCle: mauvaise, cleRoblox: !!etat?.cle, groupe: pub.groupe, jeux: [], total: {}, phrases: [] };
@@ -55,7 +55,7 @@ export async function charge() {
 
   m.jeux = pub.jeux.map((g) => {
     const h = hist(g.id), x = (pr && pr.jeux[g.id]) || null, o = { id: g.id, nom: propre(g.nom), nomComplet: g.nom, lien: 'https://www.roblox.com/games/' + g.place, stats: 'https://create.roblox.com/dashboard/creations/experiences/' + g.id + '/overview', icone: g.icone, mini: g.mini, couleur: COULEURS[g.id] || '#8A7A86',
-      cree: Date.parse(g.cree), enligne: g.enligne, visites: g.visites, favoris: g.favoris, plus: g.plus, moins: g.moins, aime: g.plus + g.moins ? g.plus / (g.plus + g.moins) : null };
+      cree: Date.parse(g.cree), modifie: Date.parse(g.modifie), enligne: g.enligne, visites: g.visites, favoris: g.favoris, plus: g.plus, moins: g.moins, aime: g.plus + g.moins ? g.plus / (g.plus + g.moins) : null };
     o.releves = h.s.map(([t, v]) => [t * 6e4, v]); o.heures = courbeH(h.h, serie(x?.PeakConcurrentPlayersH, H)); // 7 jours et plus
     const jm = new Map(serie(x?.PeakConcurrentPlayersD, J).map(([t, v]) => [new Date(t).toISOString().slice(0, 10), v])); for (const [d, v] of h.j) jm.set(d, Math.max(v, jm.get(d) ?? 0));
     for (const [t, v] of o.heures) { const d = new Date(t).toISOString().slice(0, 10); jm.set(d, Math.max(v, jm.get(d) ?? 0)); } o.picsJour = [...jm].sort().map(([d, v]) => [Date.parse(d + 'T00:00Z'), Math.round(v)]);
@@ -67,6 +67,14 @@ export async function charge() {
       const P = o.prive; o.resume = { joueursHier: der(P.joueurs), jourHier: P.joueurs.length ? P.joueurs[P.joueurs.length - 1][0] : null, quand: P.joueurs.length ? f.quel(P.joueurs[P.joueurs.length - 1][0]) : null, joueursAvant: moy(P.joueurs.slice(-8, -1)), temps: der(P.temps), retour1: pondere(P.retour1, P.joueurs, 7), retour7: pondere(P.retour7, P.joueurs, 14), robuxHier: der(P.robux), robux7: som(P.robux.slice(-7)), robuxAuj: som(P.robuxHeures.filter((p) => p[0] >= minuit())), payeurs: der(P.payeurs),
         pub7: { clics: som(P.pub.clics.slice(-7)), vues: som(P.pub.vues.slice(-7)), depense: som(P.pub.depense.slice(-7)) } }; } else o.resume = null;
     return o; });
+
+  // ---------- journal des mises à jour : les notes écrites par les IA (outils/journal.mjs), complétées par les dates vues chez Roblox
+  m.journal = []; if (pr && jou) await Promise.all(jou.notes.map(async (x) => { try { const e = await ouvre(x.c, pu, c), g = m.jeux.find((y) => y.id === x.jeu); if (g) m.journal.push({ id: x.id, t: x.t, jeu: g, version: e.version, type: e.type, titre: e.titre, fait: e.fait || [], qui: e.qui, auto: false }); } catch {} }));
+  // (30/12) les mises à jour sans note : regroupées par jeu et par jour (« 3 mises à jour en ligne »), avec leurs numéros quand Roblox les a donnés
+  for (const g of m.jeux) { const paquet = new Map(), L = [...((vers && vers[g.id]) || [])].map((x) => (Array.isArray(x) ? x : [x])); if (g.modifie && !L.some((x) => Math.abs(x[0] - g.modifie) < 12e4)) L.push([g.modifie]);
+    for (const [t, v] of L) { if (m.journal.some((n) => n.jeu === g && !n.auto && (v ? n.version === 'v' + v : Math.abs(n.t - t) < 9e5))) continue; const d = new Date(t).toDateString(), p = paquet.get(d) || { n: 0, t: 0, v: null, premier: v }; p.n++; if (t >= p.t) { p.t = t; p.v = v || null; } else if (v) p.premier = v; paquet.set(d, p); }
+    for (const [d, p] of paquet) m.journal.push({ id: g.id + '-' + p.t, t: p.t, jeu: g, version: p.v ? 'v' + p.v : null, type: null, titre: p.n > 1 ? p.n + ' mises à jour en ligne' : 'Mise à jour en ligne', nombre: p.n, fait: [], qui: null, auto: true }); }
+  m.journal.sort((a, b) => b.t - a.t); for (const g of m.jeux) { g.journal = m.journal.filter((n) => n.jeu === g); g.derniere = Math.max(g.modifie || 0, g.journal[0]?.t || 0) || null; g.version = g.journal.find((n) => n.version)?.version || null; }
 
   const T = hist('total'); m.total.releves = T.s.map(([t, v]) => [t * 6e4, v]); const hm = new Map(); for (const g of m.jeux) for (const [t, v] of g.heures) hm.set(t, (hm.get(t) || 0) + v); m.total.heures = [...hm].sort((a, b) => a[0] - b[0]);
   const jj = new Map(); for (const [t, v] of m.total.heures) { const d = new Date(t).toISOString().slice(0, 10); jj.set(d, Math.max(v, jj.get(d) ?? 0)); } m.total.picsJour = [...jj].sort().map(([d, v]) => [Date.parse(d + 'T00:00Z'), v]);
@@ -86,6 +94,11 @@ export async function charge() {
   m.demarre = () => { if (minuteur) return m; vivant(); minuteur = setInterval(vivant, 15e3); document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - dernier > 12e3) vivant(); }); setInterval(() => { if (!document.hidden && Date.now() - m.debut > 30 * 6e4) location.reload(); }, 6e4); return m; }; m.debut = Date.now();
   // courbe à afficher : m.courbe(jeu ou m.total, nombre de jours). Un pic par heure, et le dernier point est le direct (donc égal au grand chiffre affiché)
   m.courbe = (x, j = 1) => { const t = Date.now(), h = Math.floor(t / H) * H; return [...x.heures.filter((p) => p[0] >= t - j * J - H && p[0] < h), [t, x.enligne]]; };
+  // ce que les joueurs ont fait après une mise à jour : joueurs en ligne, en moyenne sur les heures qui suivent (24 au plus), comparés aux MÊMES heures la veille. null s'il est trop tôt ou s'il y a trop peu de monde.
+  // Ce n'est pas une preuve : une pub ou un week-end peut faire bouger autant qu'une version. L'écrire à côté du chiffre.
+  m.effet = (n) => { const d = Math.ceil(n.t / H) * H, a = [], b = []; for (let k = 0; k < 24; k++) { const x = n.jeu.heures.find((p) => p[0] === d + k * H), y = n.jeu.heures.find((p) => p[0] === d + k * H - J); if (x && y && d + k * H < Math.floor(Date.now() / H) * H) { a.push(x[1]); b.push(y[1]); } } if (a.length < 6) return null; const s = (L) => L.reduce((p, q) => p + q, 0) / L.length, av = s(b), ap = s(a); return av < 5 ? null : { avant: av, apres: ap, delta: ap / av - 1, heures: a.length }; };
+  // repères à poser sur une courbe : graph(…, { evenements: m.reperes(jeu, 7) })
+  m.reperes = (g, j) => g.journal.filter((n) => n.t > Date.now() - j * J).map((n) => ({ t: n.t, nom: (n.version ? n.version + ' : ' : '') + n.titre }));
   // les n phrases les plus utiles, une par jeu au plus
   m.essentiel = (n = 4) => { const vu = new Set(), L = []; for (const p of m.phrases) { const k = p.jeu ? p.jeu.id : 0; if (!vu.has(k)) { vu.add(k); L.push(p); if (L.length === n) break; } } return L; };
   m.vivant = () => m.direct && Date.now() - m.direct < 6e4; m.jeu = (id) => m.jeux.find((g) => String(g.id) === String(id)); return m;
