@@ -15,7 +15,11 @@ b,strong{font-weight:750}ul{list-style:none;padding:0}img{display:block;max-widt
 
 /* le ciel */
 #ciel{position:fixed;inset:0;height:100lvh;z-index:-1;overflow:hidden;background:var(--ciel0)}#ciel canvas{position:absolute;top:0;left:0}
-/* le soleil et la lune se cachent derrière les champs du journal sur un petit écran : on les retire */
+.astre{position:absolute;z-index:-1;pointer-events:none}#ciel .astre{z-index:auto}
+/* petit écran : à droite de « joueurs en ligne », ou en face du titre d'un jeu ; rien derrière les champs du journal et du comparateur */
+.total__mot{position:relative}.total__mot .astre{right:14px;top:calc(50% - 6px);transform:translateY(-50%)}
+.scene>.astre{right:26px;top:calc(82px + env(safe-area-inset-top,0px))}.scene--inv>.astre{right:auto;left:26px}
+@media (max-width:349px){.total__mot .astre{display:none}}
 @media (max-width:1179px){[data-page=journal] .astre,[data-page=comparer] .astre{display:none}}
 .nuage{animation:derive linear infinite;will-change:transform}@keyframes derive{from{transform:translateX(-30vw)}to{transform:translateX(112vw)}}
 
@@ -116,7 +120,7 @@ b,strong{font-weight:750}ul{list-style:none;padding:0}img{display:block;max-widt
 .jour{margin-top:28px}.jour h2{margin-bottom:14px}.brique.notes{padding:6px 16px}.jours>.bouton{margin-top:26px}
 .choisir{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:18px}.choisir button{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 10px 6px 6px;border:2px solid transparent;border-radius:3px;background:var(--brique);text-align:left;font-size:14px;font-weight:650;line-height:1.15;cursor:pointer}.choisir img{width:38px;height:38px;border-radius:3px;flex:none}.choisir [aria-pressed=true]{border-color:var(--encre);background:var(--encre);color:var(--surfort)}
 .podium{display:grid;grid-template-columns:repeat(var(--n,2),1fr);margin-top:20px}.podium a{text-decoration:none;text-align:center;min-width:0;display:block}.podium__t{position:relative;overflow:visible}.podium__n{display:block;font-size:44px;line-height:1;font-weight:900}.podium span{font-weight:700;font-size:15px}.podium i,.tab i,.m-bulle i{display:inline-block;width:14px;height:10px;border-radius:1px;background:var(--c);margin-right:7px}
-.compare{margin-top:32px}.multi{position:relative;margin-top:12px}.multi svg{display:block;overflow:visible;touch-action:pan-y}.multi text{fill:var(--doux);font-size:12px;font-variant-numeric:tabular-nums}.multi .m-nom{fill:var(--encre);font-size:14px;font-weight:700}.multi .m-nom--sur{paint-order:stroke;stroke:var(--brique);stroke-width:5px;stroke-linejoin:round}.multi .m-val{font-size:13px}
+.compare{margin-top:32px}.multi{position:relative;margin-top:12px}.multi svg{display:block;overflow:visible;touch-action:pan-y}.multi text{fill:var(--doux);font-size:12px;font-variant-numeric:tabular-nums}.multi .m-nom{fill:var(--encre);font-size:14px;font-weight:700}.cles{display:flex;flex-wrap:wrap;gap:4px 18px;margin-bottom:12px;font-size:14px}.cles i{display:inline-block;width:14px;height:10px;margin-right:7px}.cles b{font-weight:700;margin-right:6px}.cles span{color:var(--doux)}.multi .m-val{font-size:13px}
 .m-gr{stroke:var(--trait);shape-rendering:crispEdges}.m-l{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.m-pt{stroke:var(--brique);stroke-width:2}.m-fil{fill:none;stroke-width:1}.m-x{stroke:var(--doux);shape-rendering:crispEdges}
 .m-bulle{position:absolute;top:0;left:0;pointer-events:none;background:var(--encre);color:var(--surfort);border-radius:3px;padding:8px 11px;font-size:14px;line-height:1.5;white-space:nowrap}.m-bulle b{margin-left:10px;float:right}.m-bulle span{font-size:13px}
 .deroule{overflow-x:auto}.tab{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}.tab th,.tab td{padding:10px 12px 10px 0;text-align:left;border-bottom:1px solid var(--trait)}.tab tbody th{font-weight:500;color:var(--doux)}.tab td{font-weight:700}.tab tbody tr:last-child>*{border-bottom:0}

@@ -14,9 +14,17 @@ const racine = document.documentElement, dprMax = () => Math.min(innerWidth < 70
 let m, phase, iles = [], page = null, sortie = null; const vues = new Set();
 
 // ---------- le ciel et ses couleurs
+let astre;
+function cielNeuf() { astre?.remove(); astre = ciel($('#ciel'), phase); poseAstre(); }
+// Le soleil et la lune défilent avec la page et se logent là où il n'y a jamais de texte. Seul le grand soleil bas (aube, soir) reste au fond d'un petit écran : tous les textes y sont foncés.
+function poseAstre() {
+  const petit = innerWidth < 1180; if (petit && (phase === 'aube' || phase === 'soir')) { $('#ciel').firstChild.after(astre); return; }
+  if (!petit) { document.body.append(astre); return; }
+  const place = page === 'jeu' ? $('.scene') : page === 'accueil' ? $('.total__mot') : null; astre.style.left = astre.style.top = ''; if (place) place.append(astre); else astre.remove();
+}
 function habille() {
   phase = phaseDe(); const T = TONS[phase]; for (const k of ['encre', 'doux', 'brique', 'bas', 'trait', 'fort', 'surfort', 'hausse', 'baisse']) racine.style.setProperty('--' + k, T[k]); T.bandes.forEach((c, i) => racine.style.setProperty('--ciel' + i, c));
-  racine.style.setProperty('--rose', lisible('#FF2F8E', T.brique, 4.6)); racine.style.setProperty('--ligne', lisible('#FF2F8E', T.brique, 3.2)); racine.dataset.phase = phase; $('meta[name=theme-color]').content = T.bandes[0]; ciel($('#ciel'), phase);
+  racine.style.setProperty('--rose', lisible('#FF2F8E', T.brique, 4.6)); racine.style.setProperty('--ligne', lisible('#FF2F8E', T.brique, 3.2)); racine.dataset.phase = phase; $('meta[name=theme-color]').content = T.bandes[0]; cielNeuf();
 }
 
 // ---------- la boucle : elle ne tourne que pour les plateaux visibles, et s'arrête si la page est cachée
@@ -74,8 +82,8 @@ async function va(premier) {
   const r = route(), A = $('#accueil'), B = $('#jeu'), avant = page, ile = sortie; sortie = null; if (avant) places[avant] = scrollY; page = r.page; racine.dataset.page = page; let o = r.page === 'jeu' ? iles.find((x) => String(x.g.id) === r.id) : null; if (r.page === 'jeu' && !o) { page = 'accueil'; }
   for (const a of nav.querySelectorAll('[data-p]')) a.toggleAttribute('aria-current', a.dataset.p === page); document.title = (o ? o.g.nom + ', ' : page === 'journal' ? 'Journal, ' : page === 'comparer' ? 'Comparer, ' : '') + 'Che-wing Industries';
   const dep = ile && o ? ile.v.sol.getBoundingClientRect() : null, y0 = scrollY; if (ferme) { ferme(); ferme = null; }
-  if (page === 'accueil') { B.hidden = true; B.replaceChildren(); A.hidden = false; if (refaire) { refaire = false; compose(); } scrollTo(0, places.accueil || 0); for (const x of iles) x.v.vu = true; reveille(); if (avant) anim(A, [{ opacity: 0, transform: 'scale(1.06)' }, { opacity: 1, transform: 'none' }], { duration: 320 }); return; }
-  B.replaceChildren(); B.className = 'page page--' + page; B.hidden = false; ferme = PAGES[page](B, { m, o, r, iles, phase, montre, range, dprMax, bas, retour }) || null; const zoom = dep && !calme.matches;
+  if (page === 'accueil') { B.hidden = true; B.replaceChildren(); A.hidden = false; if (refaire) { refaire = false; compose(); } scrollTo(0, places.accueil || 0); for (const x of iles) x.v.vu = true; reveille(); poseAstre(); if (avant) anim(A, [{ opacity: 0, transform: 'scale(1.06)' }, { opacity: 1, transform: 'none' }], { duration: 320 }); return; }
+  B.replaceChildren(); B.className = 'page page--' + page; B.hidden = false; ferme = PAGES[page](B, { m, o, r, iles, phase, montre, range, dprMax, bas, retour }) || null; poseAstre(); const zoom = dep && !calme.matches;
   if (zoom) { A.style.cssText = `position:fixed;left:0;right:0;top:${-y0}px;pointer-events:none`; A.style.transformOrigin = `${dep.left + dep.width / 2}px ${y0 + dep.top + dep.height / 2}px`; ile.a.style.visibility = 'hidden'; } else A.hidden = true; scrollTo(0, 0);
   if (zoom) { const sc = $('.scene__toiles', B), z = $('canvas', sc).getBoundingClientRect(), k = dep.width / z.width; anim(sc, [{ transform: `translate(${dep.left - z.left}px,${dep.top - z.top}px) scale(${k})` }, { transform: 'none' }], { duration: 520 }); anim($('.scene__txt', B), [{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 180 }); anim($('.feuille', B), [{ transform: innerWidth < 1180 ? 'translateY(70vh)' : 'translateX(60vw)' }, { transform: 'none' }], { duration: 560 }); await anim(A, [{ transform: 'none', opacity: 1 }, { transform: `scale(${Math.min(2.4, 1 / k)})`, opacity: 0 }], { duration: 420 }); ile.a.style.visibility = ''; A.style.cssText = ''; if (page !== 'accueil') A.hidden = true; } else if (!premier) anim(B, [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 240 });
   const t = $('h1', B); if (t && !premier) { t.tabIndex = -1; t.focus({ preventScroll: true }); }
@@ -90,7 +98,7 @@ async function depart() {
   const foule = new URLSearchParams(location.search).get('foule'); if (foule) { const plein = () => { for (const g of m.jeux) g.enligne = Math.round(g.enligne * +foule); m.recalcule(); }; plein(); m.sur('direct', plein); } // essai : ?foule=3
   window.plateau = { m, get iles() { return iles; } };
   history.scrollRestoration = 'manual'; navige(); $('#accueil').hidden = false; accueil($('#accueil')); await va(true); att.classList.add('fini'); setTimeout(() => att.remove(), 400); document.fonts?.ready.then(() => 0);
-  suit(); addEventListener('hashchange', () => { suit(); va(false); }); let W = innerWidth, H = innerHeight, tm; addEventListener('resize', () => { clearTimeout(tm); tm = setTimeout(() => { if (innerWidth === W && (innerWidth < 1180 || innerHeight === H)) return; W = innerWidth; H = innerHeight; ciel($('#ciel'), phase); if ($('#accueil').hidden) refaire = true; else compose(); }, 160); });
+  suit(); addEventListener('hashchange', () => { suit(); va(false); }); let W = innerWidth, H = innerHeight, tm; addEventListener('resize', () => { clearTimeout(tm); tm = setTimeout(() => { if (innerWidth === W && (innerWidth < 1180 || innerHeight === H)) return; W = innerWidth; H = innerHeight; cielNeuf(); if ($('#accueil').hidden) refaire = true; else compose(); }, 160); });
   setInterval(() => { if (phaseDe() !== phase && page === 'accueil') { habille(); compose(); } else if (page === 'accueil') for (const o of iles) { o.mj.textContent = maj(o.g); } }, 6e4); m.demarre();
 }
 depart();
