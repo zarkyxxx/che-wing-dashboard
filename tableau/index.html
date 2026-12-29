@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Classement · Che-wing Industries</title>
+<meta name="description" content="Le classement en direct des jeux de Che-wing Industries.">
+<meta name="theme-color" content="#F8EA00">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Classement">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../img/groupe.png">
+<link rel="apple-touch-icon" href="../img/groupe.png">
+<link rel="preload" href="archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script>try { const t = localStorage.getItem('cwi-tableau-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
+</head>
+<body>
+<div class="page attend" id="page" data-vue="classement">
+  <header class="barre">
+    <a class="marque" id="marque" href="#"><img src="../img/groupe.png" alt="" width="64" height="64"><h1>Che-wing Industries</h1></a>
+    <p class="direct"><span id="etat">Chargement</span><span class="mini"><span class="nb" id="mini">–</span> en ligne</span></p>
+    <nav class="nav" id="nav" aria-label="Pages">
+      <a data-vue="classement" href="#">Classement</a>
+      <a data-vue="journal" href="#journal">Journal</a>
+      <a data-vue="comparer" href="#comparer">Comparer</a>
+      <button type="button" id="b-chercher">Chercher<kbd aria-hidden="true">/</kbd></button>
+    </nav>
+    <button class="theme" type="button" id="theme"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+  </header>
+
+  <main id="contenu">
+    <div id="v-classement">
+      <div class="tete" id="tete" data-g>
+        <div class="total">
+          <p class="nb" id="total" data-chiffres="3">–</p>
+          <p class="unite">joueurs en ligne</p>
+          <span class="chrono" id="chrono" aria-hidden="true"></span>
+        </div>
+        <div class="reperes" id="reperes"></div>
+      </div>
+      <div class="choix" id="choix" role="group" aria-label="Donnée à comparer" data-g hidden></div>
+      <section class="classement" id="classement" role="table" aria-label="Classement des jeux" hidden>
+        <div role="rowgroup" class="titres-g" data-g><div class="titres" id="titres" role="row"></div></div>
+      </section>
+      <div class="suite" id="suite" data-g>
+        <section class="notes" id="notes" aria-labelledby="t-notes" hidden><h2 id="t-notes">Ce qui a bougé</h2><ol id="liste-notes"></ol></section>
+        <section class="groupe" id="groupe" aria-labelledby="t-groupe" hidden><div class="ligne-titre"><h2 id="t-groupe">Le groupe entier</h2><div class="bascule" id="periode" role="group" aria-label="Durée des courbes"></div></div><div id="courbe-groupe"></div></section>
+        <section class="robux" id="robux" aria-label="Robux" hidden></section>
+      </div>
+    </div>
+    <section id="v-journal" class="journal" aria-label="Journal des mises à jour" hidden></section>
+    <section id="v-comparer" class="comparer" aria-label="Comparer des jeux" hidden></section>
+    <div class="depart" id="depart" role="status"><p>Le classement arrive…</p><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </main>
+
+  <footer class="pied" id="pied" data-g hidden></footer>
+</div>
+<noscript>Cette page a besoin de JavaScript pour afficher les chiffres en direct.</noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>

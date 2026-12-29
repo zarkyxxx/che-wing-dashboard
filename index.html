@@ -1,1 +1,59 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Che-wing Industries</title><p style="font:18px sans-serif;margin:40px">Le tableau de bord arrive.</p></html>
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Che-wing Industries : choisir le tableau de bord</title>
+<meta name="description" content="Les jeux de Che-wing Industries, en direct.">
+<meta name="theme-color" content="#E9ECEE"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="robots" content="noindex">
+<link rel="icon" href="img/groupe.png"><link rel="apple-touch-icon" href="img/groupe.png">
+<script>
+// (30/12) la clé du lien est gardée sur l'appareil ; si un design a été choisi, on y va tout de suite (sauf si on vient du site, ou avec ?choix)
+(function(){var m=location.hash.match(/cle=([\w-]{43})/),d=null,ici=location.origin+location.pathname.replace(/index\.html$/,'');try{if(m)localStorage.setItem('cwi-cle',m[1]);d=localStorage.getItem('cwi-design')}catch(e){}
+if(/^(bulle|plateau|vitrine|tableau)$/.test(d||'')&&!/[?&]choix/.test(location.search)&&document.referrer.indexOf(ici)!==0)location.replace(d+'/'+location.hash)})();
+</script>
+<style>
+@font-face{font-family:'Archivo';src:url(commun/polices/p_archivo.woff2) format('woff2');font-weight:400 900;font-display:swap}
+@font-face{font-family:'Bagel';src:url(commun/polices/b_bagel.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'Anybody';src:url(commun/polices/p_anybody.woff2) format('woff2');font-weight:100 900;font-stretch:50% 150%;font-display:swap}
+@font-face{font-family:'League Gothic';src:url(commun/polices/leaguegothic.woff2) format('woff2');font-display:swap}
+*{margin:0;box-sizing:border-box}html{-webkit-text-size-adjust:100%;background:#E9ECEE;color:#15191C}
+body{font:400 17px/1.45 'Archivo',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+header{display:flex;gap:18px;align-items:center;padding:calc(env(safe-area-inset-top) + 28px) max(20px,calc((100vw - 1240px)/2)) 26px}
+header img{width:64px;height:64px;border-radius:14px;flex:none}h1{font-size:clamp(23px,3.2vw,34px);line-height:1.12;font-weight:700;letter-spacing:-.015em;text-wrap:balance}header p{margin-top:5px;max-width:40em;color:#4A545B}
+section{background:var(--f);color:var(--e);overflow:hidden}
+.d{max-width:1240px;margin:auto;padding:0 20px;display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+.t{padding:34px 0 24px}h2{font-size:clamp(34px,5vw,58px);line-height:1;font-weight:var(--g,800);letter-spacing:-.02em}
+.t p{margin-top:12px;max-width:30em;text-wrap:pretty}
+.b{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.b a,.b button{min-height:50px;padding:12px 22px;border-radius:10px;font-family:inherit;font-size:17px;font-weight:600;line-height:1.3;border:2px solid var(--e);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;-webkit-tap-highlight-color:transparent;transition:transform .12s}
+.b a{background:var(--e);color:var(--f)}.b button{background:none;color:inherit}.b :active{transform:scale(.97)}:focus-visible{outline:3px solid var(--a,#0A6CFF);outline-offset:3px}
+.p{position:relative;height:min(118vw,520px)}
+.p img{position:absolute;display:block;height:auto}.p .o{display:none}
+.m{width:min(70vw,300px);left:50%;top:0;transform:translateX(-50%);border-radius:26px 26px 0 0;border:7px solid var(--c);border-bottom:0}
+footer{padding:26px 20px calc(env(safe-area-inset-bottom) + 34px);text-align:center;color:#4A545B;font-size:15px}
+@media(min-width:900px){.d{grid-template-columns:minmax(0,4fr) minmax(0,8fr);align-items:center;gap:44px}.t{padding:56px 0}.p{height:480px;margin-right:-20px}
+.p .o{display:block;width:min(88%,760px);right:0;top:56px;border-radius:12px 0 0 0;border:7px solid var(--c);border-right:0;border-bottom:0}.m{width:212px;left:0;top:112px;transform:none;border-width:7px}section:nth-of-type(even) .t{order:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><img src="img/groupe.png" alt="" width="64" height="64"><div><h1>Quatre tableaux de bord, les mêmes chiffres</h1><p>Ouvre-les tous, puis garde ton préféré : ce lien l’ouvrira tout seul la prochaine fois. Tu peux changer quand tu veux.</p></div></header>
+<main id="liste"></main>
+<footer>Ton choix reste sur cet appareil. Ton associé peut en garder un autre.</footer>
+<script>
+const D=[
+ {id:'bulle',nom:'Bulle',f:'#1C0017',e:'#FEF8E8',c:'#4B2A45',a:'#FE2F96',pol:"font-family:Bagel,Archivo,sans-serif;font-weight:400;letter-spacing:0",txt:'Aux couleurs du groupe. La créature du logo gonfle une bulle : plus il y a de joueurs, plus elle est grosse.'},
+ {id:'plateau',nom:'Plateau',f:'#86D3E6',e:'#10303B',c:'#10303B',a:'#10303B',pol:"font-family:Anybody,Archivo,sans-serif;font-stretch:130%;font-weight:850",txt:'Un petit monde vivant. Chaque jeu est une île, et chaque personnage dessus est un vrai joueur en ligne.'},
+ {id:'vitrine',nom:'Vitrine',f:'#12100E',e:'#F2EBDD',c:'#38322C',a:'#F2EBDD',pol:"font-family:'League Gothic',Archivo,sans-serif;font-weight:400;font-size:clamp(52px,8vw,96px);letter-spacing:0",txt:'Tes jeux en grandes affiches. Plus un jeu est joué, plus son affiche prend de place.'},
+ {id:'tableau',nom:'Classement',f:'#F8EA00',e:'#0C1B33',c:'#0C1B33',a:'#0C1B33',txt:'Le plus précis. Tes jeux classés comme un championnat, tous les chiffres alignés, faciles à comparer.'}];
+const h=location.hash,garde=()=>{try{return localStorage.getItem('cwi-design')}catch{return null}},L=document.getElementById('liste'),el=(t,o={},...k)=>{const e=Object.assign(document.createElement(t),o);e.append(...k);return e};
+for(const d of D){const b=el('button',{type:'button'}),s=el('section',{},el('div',{className:'d'},
+  el('div',{className:'t'},el('h2',{textContent:d.nom}),el('p',{textContent:d.txt}),el('div',{className:'b'},el('a',{href:d.id+'/'+h,textContent:'Ouvrir'}),b)),
+  el('a',{className:'p',href:d.id+'/'+h,tabIndex:-1,ariaHidden:'true'},el('img',{className:'o',src:`img/apercus/${d.id}_ordi.jpg`,alt:'',width:1440,height:900,loading:'lazy'}),el('img',{className:'m',src:`img/apercus/${d.id}_tel.jpg`,alt:'',width:780,height:1688,loading:'lazy'}))));
+  for(const [k,v] of [['--f',d.f],['--e',d.e],['--c',d.c],['--a',d.a]])s.style.setProperty(k,v);if(d.pol)s.querySelector('h2').style.cssText=d.pol;
+  b.onclick=()=>{try{garde()===d.id?localStorage.removeItem('cwi-design'):localStorage.setItem('cwi-design',d.id)}catch{}dit()};d.b=b;L.append(s)}
+function dit(){for(const d of D){const g=garde()===d.id;d.b.textContent=g?'Gardé, retirer':'Garder celui-ci';d.b.setAttribute('aria-pressed',g)}}dit();
+</script>
+</body>
+</html>

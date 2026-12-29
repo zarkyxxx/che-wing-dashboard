@@ -86,6 +86,8 @@ export async function charge() {
 
   m.recalcule = () => { const t = Date.now(); for (const g of m.jeux) { g.pic24 = Math.max(g.enligne, ...g.heures.filter((p) => p[0] > t - J - H).map((p) => p[1])); const a = pres(g.releves, t - J, 12e5) || entre(g.heures, t - J); g.hier = a ? a[1] : null; g.delta = g.hier >= 5 ? g.enligne / g.hier - 1 : null; g.actif = g.enligne > 0; if (g.enligne > g.record.v) g.record = { v: g.enligne, t }; }
     const o = m.total; o.enligne = m.jeux.reduce((a, g) => a + g.enligne, 0); o.visites = m.jeux.reduce((a, g) => a + g.visites, 0); const a = pres(o.releves, t - J, 12e5) || entre(o.heures, t - J); o.hier = a ? a[1] : null; o.delta = o.hier >= 5 ? o.enligne / o.hier - 1 : null; o.pic24 = Math.max(o.enligne, ...o.heures.filter((p) => p[0] > t - J - H).map((p) => p[1])); o.record = o.picsJour.reduce((x, p) => (p[1] > x.v ? { v: p[1], t: p[0] } : x), { v: o.enligne, t }); for (const g of m.jeux) if (g.record.v > o.record.v) o.record = { ...g.record };
+    // (30/12) coffre fermé : le pic et le record ne viennent que des relevés publics ; tant qu'il n'y en a pas assez, « – » plutôt qu'un faux record (1 jour pour le pic, 7 jours pour le record)
+    if (!m.ouvert) { const d = o.releves[0]?.[0] || t; for (const x of [o, ...m.jeux]) { if (t - d < 23 * H) x.pic24 = null; if (t - d < 7 * J) x.record = { v: null, t: null }; } }
     m.jeux.sort((x, y) => y.enligne - x.enligne || (y.resume?.joueursHier || 0) - (x.resume?.joueursHier || 0) || y.visites - x.visites); m.phrases = phrases(m); };
   m.recalcule();
 
