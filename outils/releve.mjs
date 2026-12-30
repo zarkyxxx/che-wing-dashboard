@@ -36,9 +36,11 @@ function historique(p) {
 export const MESURES = [['DailyActiveUsers', 'D', 28], ['Visits', 'D', 28], ['AveragePlayTimeMinutesPerDAU', 'D', 28], ['AverageSessionLengthMinutes', 'D', 28], ['ForwardD1Retention', 'D', 28], ['ForwardD7Retention', 'D', 28], ['DailyRevenue', 'D', 28], ['PayingUsers', 'D', 28],
   ['SponsoredAdsClicks', 'D', 28], ['SponsoredAdsImpressions', 'D', 28], ['SponsoredAdsSpendUsd', 'D', 28], ['PeakConcurrentPlayers', 'D', 27], ['PeakConcurrentPlayers', 'H', 7], ['ItemMonetizationRevenue', 'H', 7]];
 async function prives(ids, cle) {
-  const B = 'https://apis.roblox.com/analytics-query-api/', T = { 'x-api-key': cle, 'Content-Type': 'application/json' }, fin = new Date(Math.ceil(Date.now() / 36e5) * 36e5), z = (d) => d.toISOString().slice(0, 19) + 'Z'; let refus = 0;
-  const demande = async (id, corps) => { let r = await J(`${B}v1/universes/${id}/metrics`, { method: 'POST', headers: T, body: JSON.stringify(corps) }); for (let k = 0; k < 12 && !r.done; k++) { await dors(1500); r = await J(B + r.path, { headers: T }); } if (r.error || !r.done) throw new Error('requête ' + (r.error?.code || 'trop longue')); return r.response?.values || []; };
-  const o = {}, file = ids.flatMap((id) => [...MESURES.map((m) => [id, m]), [id, ['Sources']], [id, ['SourcesD']]]);
+  const B = 'https://apis.roblox.com/analytics-query-api/', T = { 'x-api-key': cle, 'Content-Type': 'application/json' }, fin = new Date(Math.ceil(Date.now() / 36e5) * 36e5), z = (d) => d.toISOString().slice(0, 19) + 'Z'; let refus = 0, tour = 0;
+  // (30/12) Roblox refuse au-delà de quelques dizaines de demandes par minute : une toutes les 2,2 s, et on réessaie (avant : 29 mesures sur 144 perdues)
+  const file_ = async () => { const t = Math.max(Date.now(), tour); tour = t + 2200; await dors(t - Date.now()); }, sur = async (fn) => { for (let k = 0; ; k++) try { return await fn(); } catch (e) { if (k >= 4 || /^40[134]/.test(e.message)) throw e; await dors(6000 * (k + 1)); } };
+  const demande = async (id, corps) => { let r = await sur(async () => { await file_(); return J(`${B}v1/universes/${id}/metrics`, { method: 'POST', headers: T, body: JSON.stringify(corps) }); }); for (let k = 0; k < 12 && !r.done; k++) { await dors(2500); r = await sur(() => J(B + r.path, { headers: T })); } if (r.error || !r.done) throw new Error('requête ' + (r.error?.code || 'trop longue')); return r.response?.values || []; };
+  const o = {}, rates = [], file = ids.flatMap((id) => [...MESURES.map((m) => [id, m]), [id, ['Sources']], [id, ['SourcesD']]]);
   await Promise.all([1, 2, 3].map(async () => { while (file.length) { const [id, [m, g, j]] = file.shift(); const x = (o[id] ||= {});
     try {
       if (m === 'Sources') { const f = new Date(Math.floor(Date.now() / 864e5) * 864e5); x.Sources = (await demande(id, { metric: 'UniqueUsersWithPlaySessions', granularity: 'None', breakdown: ['AcquisitionSource'], startTime: z(new Date(f - 7 * 864e5)), endTime: z(f) })).map((v) => [v.breakdowns[0].value, v.dataPoints[0]?.value || 0]); continue; }
@@ -47,15 +49,18 @@ async function prives(ids, cle) {
       const pas = g === 'H' ? 36e5 : 864e5, deb = g === 'H' ? new Date(fin - j * 864e5) : new Date(Math.floor(Date.now() / 864e5 - j) * 864e5), a = [];
       for (const p of (await demande(id, { metric: m, granularity: g === 'H' ? 'OneHour' : 'OneDay', startTime: z(deb), endTime: z(fin) }))[0]?.dataPoints || []) a[Math.round((Date.parse(p.time) - deb) / pas)] = Math.round(p.value * 1e4) / 1e4;
       x[m + g] = [deb.toISOString().slice(0, 13), Array.from(a, (v) => v ?? null)];
-    } catch (e) { x[m + g] = null; if (/^40[13]/.test(e.message)) refus++; } } }));
-  if (refus > ids.length * 8) throw new Error('clé Roblox refusée (droits ou jeux manquants)'); return { maj: new Date().toISOString(), jeux: o };
+    } catch (e) { x[m + (g || '')] = null; rates.push(id + ' ' + m + (g || '') + ' ' + e.message.slice(0, 40)); if (/^40[13]/.test(e.message)) refus++; } } }));
+  if (refus > ids.length * 8) throw new Error('clé Roblox refusée (droits ou jeux manquants)'); console.log('mesures manquées :', rates.length, rates.slice(0, 12).join(' | ')); return { maj: new Date().toISOString(), jeux: o, manque: rates.length };
 }
 
-if (process.argv[1] && import.meta.url.endsWith(path.basename(process.argv[1]))) {
+// (30/12) « node outils/releve.mjs prive <dossier> » : seulement les chiffres privés (5 min environ), dans leur propre robot (prive.yml). Rien n'est écrit s'il en manque, sauf si les anciens ont plus de 12 h.
+if (process.argv[2] === 'prive') {
+  const cle = (process.env.ROBLOX_CLE || '').trim(), age = Date.now() - Date.parse(lis('prive.json', {}).maj || 0), S = process.argv[3], dit = (e) => fs.writeFileSync(path.join(S, 'etat_prive.json'), JSON.stringify({ cle: !!cle, erreur: e }));
+  if (!cle) dit(null); else if (age < 55 * 6e4 && !process.env.FORCE) console.log('chiffres privés : déjà frais'); else try { const p = await publics(), { manque, ...r } = await prives(p.jeux.map((x) => x.id), cle); if (manque && age < 12 * 36e5) throw new Error(manque + ' mesures manquées, anciens chiffres gardés'); fs.writeFileSync(path.join(S, 'prive.json'), JSON.stringify(await ferme(r, JSON.parse(fs.readFileSync(path.join(ICI, 'cle_publique.json'), 'utf8'))))); dit(null); console.log('chiffres privés : à jour (chiffrés)'); } catch (e) { dit(String(e.message).slice(0, 120)); console.log('chiffres privés : ' + e.message); }
+} else if (process.argv[1] && import.meta.url.endsWith(path.basename(process.argv[1]))) {
   const p = await publics(); ecris('public.json', p); const H = historique(p); ecris('ccu.json', H); console.log(p.jeux.length + ' jeux, ' + p.jeux.reduce((a, g) => a + g.enligne, 0) + ' en ligne');
   // dates de mise à jour vues chez Roblox : une ligne par changement (les notes des IA sont dans la branche « journal »)
   const V = lis('versions.json', {}); for (const g of p.jeux) { const L = (V[g.id] ||= []), t = Date.parse(g.modifie); if (t && !L.some((x) => Math.abs((x[0] || x) - t) < 6e4)) L.push([t]); if (L.length > 400) L.splice(0, L.length - 400); } ecris('versions.json', V);
-  const etat = lis('etat.json', {}), cle = (process.env.ROBLOX_CLE || '').trim(), vieux = Date.now() - Date.parse(lis('prive.json', {}).maj || 0);
-  etat.cle = !!cle; if (cle && vieux > 25 * 6e4) { try { ecris('prive.json', await ferme(await prives(p.jeux.map((x) => x.id), cle), JSON.parse(fs.readFileSync(path.join(ICI, 'cle_publique.json'), 'utf8')))); etat.erreur = null; console.log('chiffres privés : à jour (chiffrés)'); } catch (e) { etat.erreur = String(e.message).slice(0, 120); console.log('chiffres privés : ' + etat.erreur); } }
+  const etat = lis('etat.json', {});
   etat.maj = p.maj; ecris('etat.json', etat);
 }

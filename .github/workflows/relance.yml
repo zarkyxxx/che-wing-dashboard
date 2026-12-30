@@ -21,4 +21,5 @@ jobs:
         run: |
           fait() { for i in 1 2 3 4 5; do gh workflow run "$1" --ref main && return 0; sleep $((i * 8)); done; return 1; }
           fait releve.yml || echo "relevé pas demandé, le relais continue"
+          fait prive.yml || true
           fait relance.yml

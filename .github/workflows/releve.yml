@@ -17,8 +17,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Relever et enregistrer
-        env:
-          ROBLOX_CLE: ${{ secrets.ROBLOX_CLE }}
         run: |
           git config --global user.name 'releve'
           git config --global user.email 'actions@users.noreply.github.com'

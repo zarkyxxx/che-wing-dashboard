@@ -1,0 +1,34 @@
+# (30/12) Les chiffres privés (Robux, temps de jeu, retours, provenance), chiffrés, une fois par heure. À part du relevé des joueurs, qui doit rester rapide.
+name: Chiffres privés
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: prive
+  cancel-in-progress: false
+jobs:
+  prive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Lire chez Roblox et enregistrer
+        env:
+          ROBLOX_CLE: ${{ secrets.ROBLOX_CLE }}
+        run: |
+          git config --global user.name 'releve'
+          git config --global user.email 'actions@users.noreply.github.com'
+          D="$RUNNER_TEMP/donnees"; S="$RUNNER_TEMP/sortie"; mkdir -p "$S"
+          git fetch --depth 1 origin donnees; git worktree add --detach "$D" FETCH_HEAD
+          DONNEES="$D" node outils/releve.mjs prive "$S"
+          [ -n "$(ls "$S")" ] || exit 0
+          for essai in 1 2 3 4 5; do
+            rm -rf "$D"; git worktree prune; git fetch --depth 1 origin donnees; AVANT=$(git rev-parse FETCH_HEAD)
+            git worktree add --detach "$D" FETCH_HEAD; [ ! -f "$S/prive.json" ] || cp "$S/prive.json" "$D/"
+            node -e 'const fs=require("fs"),f=process.argv[1]+"/etat.json",e=JSON.parse(fs.readFileSync(f));Object.assign(e,JSON.parse(fs.readFileSync(process.argv[2]+"/etat_prive.json")));fs.writeFileSync(f,JSON.stringify(e))' "$D" "$S"
+            cd "$D"; git checkout -q --orphan "neuf$essai"; git add -A; git commit -q -m 'relevé'
+            if git push --force-with-lease=donnees:"$AVANT" origin "HEAD:donnees"; then exit 0; fi
+            cd "$GITHUB_WORKSPACE"; sleep 4
+          done
+          exit 1
