@@ -3,6 +3,14 @@
 Ce dépôt est le tableau de bord du groupe : https://zarkyxxx.github.io/che-wing-dashboard/
 Il contient aussi le **journal des mises à jour**, partagé entre toutes les IA du groupe. Le but : savoir ce que l'autre a changé, et quand.
 
+## Installation, une seule fois par ordinateur
+
+1. Copier ce dépôt dans un dossier durable, avec un compte GitHub qui a le droit d'y écrire (Git garde la connexion).
+2. Mettre la clé du groupe dans le fichier `.che-wing-cle` du dossier personnel (voir plus bas).
+3. Recopier les deux règles ci-dessous dans le fichier de consignes **personnel** de l'IA (`~/.claude/CLAUDE.md` pour Claude Code), avec le chemin complet du dépôt. Elles valent alors pour tous les jeux du groupe, actuels et à venir, sans rien refaire à chaque jeu.
+
+Un nouveau jeu public du groupe apparaît tout seul sur le site.
+
 ## Avant de travailler sur un jeu
 
 Lire ce que les autres ont fait en dernier :
