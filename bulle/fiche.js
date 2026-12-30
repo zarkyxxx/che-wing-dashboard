@@ -1,6 +1,6 @@
 // La page d'un jeu : on est entré dans sa bulle.
 import { origine } from '../commun/origine.js';
-import { f, suite } from '../commun/donnees.js';
+import { f } from '../commun/donnees.js'; import { ventes } from './ventes.js';
 import { compte } from '../commun/graph.js';
 import { dessine } from './creature.js';
 import { gomme } from './gomme.js';
@@ -31,12 +31,13 @@ export function fiche(id, hote0) {
     S.push(h('section.s-jour', h('h2', 'Combien par jour'), dj ? [h('div.faits', chiffre(f.n(dj[1]), `joueur${dj[1] > 1 ? 's' : ''} ${f.quel(dj[0])}`, 'joueurs', r.joueursAvant >= 1 && P.joueurs.length > 7 ? `${f.n(r.joueursAvant)} par jour la semaine d’avant` : null)), hj] : h('p.calme', 'Pas encore de journée complète.')));
     if (somme(Jr) > 0) apres.push(() => gomme(hj, { type: 'dragees', points: Jr, pas: J, nom: 'Joueurs par jour', unite: 'joueurs', hauteur: etat.grand ? 230 : 190, evenements: rep(28), dents: false }));
     const pj = P.payeurs.length ? fin(P.payeurs) : null; S.push(h('section.s-robux', h('h2', 'Robux gagnés'), robux(mois(P.robux), r.robuxAuj, 28, rep(28)), pj && somme(P.robux) > 0 ? h('div.faits', chiffre(f.n(pj[1]), `${pj[1] > 1 ? 'personnes ont' : 'personne a'} acheté ${f.quel(pj[0])}`, 'payeurs')) : null));
+    const vt = ventes(g); if (vt) S.push(vt);
     S.push(h('section.s-restent', h('h2', `Est-ce qu’ils restent${NB}?`), h('div.faits', chiffre(f.min(r.temps), 'de jeu par joueur' + (P.temps.length ? ' ' + f.quel(fin(P.temps)[0]) : ''), 'temps'), P.partie.length ? chiffre(f.min(fin(P.partie)[1]), 'par connexion', 'partie') : null), h('div.retours', revient(r.retour1, 'reviennent le lendemain', 'retour1'), revient(r.retour7, 'reviennent une semaine après', 'retour7'))));
     const o = origine(m, g); if (o) { o.classList.add('s-origine', 'large'); S.push(o); }
   } else S.push(h('section.large', phraseCoffre('Les Robux, le temps de jeu et les notes sont réservés')));
   S.push(h(P && r.pub7.depense > 0 ? 'section.s-avis' : 'section.s-avis.large', h('h2', 'Ce qu’ils en pensent'), h('div.faits', chiffre(f.pct(g.aime), 'de pouces levés', 'aime', g.plus + g.moins ? `${f.n(g.plus)} pour, ${f.n(g.moins)} contre` : 'aucun vote'), chiffre(f.court(g.favoris), 'favoris', 'favoris'), chiffre(f.court(g.visites), 'visites', 'visites'))));
   if (P && r.pub7.depense > 0) S.push(h('section.s-pub', h('h2', 'La pub, sur 7 jours'), h('div.faits', chiffre(f.dollar(r.pub7.depense), 'dépensés', 'pubDepense'), chiffre(f.court(r.pub7.clics), 'clics', 'pubClics'), chiffre(f.court(r.pub7.vues), 'affichages', 'pubVues'))));
-  const s = m.jeux[(m.jeux.indexOf(g) + 1) % m.jeux.length], bas = h('footer.pied', lien('a.suivant', 'jeu', s.id, boule(s), h('span', h('small', 'Jeu suivant'), h('b', s.nom))), h('p', `Chiffres relevés ${f.ilya(m.maj)}, à ${f.heure(m.maj)}.`), h('p', h('a', { href: '../' + suite() }, 'Changer de design')));
+  const s = m.jeux[(m.jeux.indexOf(g) + 1) % m.jeux.length], bas = h('footer.pied', lien('a.suivant', 'jeu', s.id, boule(s), h('span', h('small', 'Jeu suivant'), h('b', s.nom))), h('p', `Chiffres relevés ${f.ilya(m.maj)}, à ${f.heure(m.maj)}.`));
   hote0.replaceChildren(tete, h('main.feuille', h('div.grille', S), bas));
   // le disque géant : la créature, en haut à droite, tient par la bouche une bulle qui remplit l'écran
   const W = tete.clientWidth, HH = tete.clientHeight, gd = etat.grand, haut = parseFloat(getComputedStyle(tete).paddingTop) || 0, ray = gd ? Math.max(W * 0.86, HH * 0.62) : Math.max(W * 0.8, 300), L = gd ? Math.min(W * 0.31, 250) : Math.min(W * 0.27, 170), a = (-60 * Math.PI) / 180, cx = W - (gd ? 26 : 8) - L * 0.68 - ray * Math.cos(a), cy = haut + (gd ? 48 : 18) + L * 0.61 - ray * Math.sin(a), z = tete.querySelector('.miroir'), cote = (L / 305) * 420;

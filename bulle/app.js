@@ -1,7 +1,8 @@
 // Design « Bulle » : la créature du groupe gonfle une bulle dont la surface suit les joueurs en direct.
 import { banque } from '../commun/banque.js';
+import { ventes } from './ventes.js';
 import { origine } from '../commun/origine.js';
-import { charge, f, suite } from '../commun/donnees.js';
+import { charge, f } from '../commun/donnees.js';
 import { compte } from '../commun/graph.js';
 import { Scene, dessine, regard, calme } from './creature.js';
 import { gomme, silhouette } from './gomme.js';
@@ -34,12 +35,13 @@ function accueil() {
     h('section.s-bouge', h('h2', 'Ce qui a bougé'), bouge()),
     h('section.s-courbe', h('div.titre', h('h2', 'Tout le groupe'), choix(DUREES, duree, (v) => { duree = v; courbeG.maj(ptsG(), optG()); }, 'Durée de la courbe')), hote),
     enveloppe(banque(m)),
-    m.ouvert && enveloppe(origine(m, null, { lien: (g) => adresse('jeu', g.id) })),
     h('section.s-robux', h('h2', 'Robux gagnés'), m.ouvert ? robux(m.total.robux, m.total.robuxAuj) : phraseCoffre()),
+    ventes(null) || '',
+    m.ouvert && enveloppe(origine(m, null, { lien: (g) => adresse('jeu', g.id) })),
     h('section.s-maj', h('h2', 'Dernières mises à jour'), dernieres()),
-    h('footer.pied', h('p.devise2', { lang: 'en' }, 'We chew gum and create worlds.'), h('p.releve'), h('p', h('a', { href: '../' + suite() }, 'Changer de design'))));
+    h('footer.pied', h('p.devise2', { lang: 'en' }, 'We chew gum and create worlds.'), h('p.releve')));
   liste(); courbeG = gomme(hote, { points: ptsG(), nom: 'Joueurs en ligne, tout le groupe', unite: 'joueurs', hauteur: etat.grand ? 300 : 230, ...optG() }); }
-const pied = () => h('footer.pied', h('p.releve'), h('p', h('a', { href: '../' + suite() }, 'Changer de design')));
+const pied = () => h('footer.pied', h('p.releve'));
 function direct() { // seuls les textes et la taille des bulles changent : la page ne saute jamais
   const t = m.total, c = compare(t.enligne, t.hier), r = t.record; $('etat').textContent = m.vivant() ? 'en direct' : 'relevé ' + f.ilya(m.maj); scene.montre(t.enligne, r.v, f.n(t.enligne), r.v == null ? '' : t.enligne >= r.v ? (m.ouvert ? 'record du groupe battu' : 'au plus haut depuis les relevés') : `${m.ouvert ? 'record' : 'plus haut relevé'}${NB}: ${f.n(r.v)} joueurs, ${f.jourCourt(r.t)}`); for (const e of document.querySelectorAll('#scene .nb .v')) compte(e, t.enligne);
   $('dit').replaceChildren(...(c ? [h('strong', c[0]), ' ', h('span', `${c[1]} à la même heure (${f.n(t.hier)})`)] : t.pic24 == null ? [] : [h('strong', f.n(t.pic24)), ' ', h('span', `au plus haut depuis 24${NB}h`)]));

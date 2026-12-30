@@ -52,11 +52,12 @@ function entre(L, t) { const u = t - H / 2, a = L.find((p) => p[0] <= u && u < p
 function pres(L, t, tol) { let b = null; for (const p of L) if (Math.abs(p[0] - t) <= tol && (!b || Math.abs(p[0] - t) < Math.abs(b[0] - t))) b = p; return b; }
 
 export async function charge() {
-  const [pub, ccu, etat, coffre, vers, jou, pu, bq] = await Promise.all([lis('public.json'), lis('ccu.json'), lis('etat.json'), lis('prive.json'), lis('versions.json'), lis('journal.json', LOCAL ? '/donnees/' : BASE.replace('/donnees/', '/journal/')), fetch(PUBLIQUE).then((r) => r.json()).catch(() => null), cle() ? lis('banque.json') : null]);
+  const [pub, ccu, etat, coffre, vers, jou, pu, bq, vt] = await Promise.all([lis('public.json'), lis('ccu.json'), lis('etat.json'), lis('prive.json'), lis('versions.json'), lis('journal.json', LOCAL ? '/donnees/' : BASE.replace('/donnees/', '/journal/')), fetch(PUBLIQUE).then((r) => r.json()).catch(() => null), cle() ? lis('banque.json') : null, cle() ? lis('ventes.json') : null]);
   if (!pub) throw new Error('Impossible de charger les chiffres. Vérifie ta connexion.');
   let pr = null, mauvaise = false; const c = cle(); if (c && coffre && pu) { try { pr = await ouvre(coffre, pu, c); } catch { mauvaise = true; } }
   let banque = null; if (pr && bq) try { banque = await ouvre(bq, pu, c); } catch {}
-  const m = { maj: Date.parse(pub.maj), direct: null, majPrive: pr ? Date.parse(pr.maj) : null, ouvert: !!pr, banque, mauvaiseCle: mauvaise, cleRoblox: !!etat?.cle, groupe: pub.groupe, jeux: [], total: {}, phrases: [] };
+  let ventes = null; if (pr && vt) try { ventes = await ouvre(vt, pu, c); } catch {}
+  const m = { maj: Date.parse(pub.maj), direct: null, majPrive: pr ? Date.parse(pr.maj) : null, ouvert: !!pr, banque, ventes, mauvaiseCle: mauvaise, cleRoblox: !!etat?.cle, groupe: pub.groupe, jeux: [], total: {}, phrases: [] };
   const hist = (id) => (ccu && ccu.jeux[id]) || { s: [], h: [], j: [], r: [0, 0] };
 
   m.jeux = pub.jeux.map((g) => {

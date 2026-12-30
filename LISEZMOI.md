@@ -29,7 +29,7 @@ Ne jamais mettre cette clé dans un fichier du dépôt.
 
 | Dossier | Rôle |
 |---|---|
-| `bulle`, `plateau`, `vitrine`, `tableau` | les quatre designs |
+| `bulle` | le site (design choisi le 30/12 ; les trois autres sont dans l’historique, étiquette `quatre-designs`) |
 | `commun` | données, calculs, graphiques, explications, polices libres (licence OFL) |
 | `outils` | le relevé et le coffre |
 | branche `donnees` | les chiffres, réécrits à chaque passage |
