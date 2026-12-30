@@ -11,7 +11,7 @@ export const lien = (sel, quoi, v, ...k) => { const a = h(sel, { href: adresse(q
 export function boule(g) { const i = h('img', { src: g.icone, alt: '', width: 512, height: 512, decoding: 'async' }); i.addEventListener('error', () => { i.src = `../img/ic_${g.id}.png`; }, { once: true }); return h('span.boule', h('span.rond', i)); }
 // une durée ou une mesure à choisir : [[valeur, texte]…]
 export function choix(L, val, fn, nom) { const g = h('div.choix', { role: 'group', 'aria-label': nom }); for (const [v, t] of L) g.append(h('button', { type: 'button', 'aria-pressed': String(v === val), onclick: (e) => { for (const b of g.children) b.setAttribute('aria-pressed', String(b === e.currentTarget)); fn(v); } }, t)); return g; }
-export const DUREES = [[1, '24 h'], [7, '7 jours'], [28, '4 semaines']];
+export const DUREES = [[1, '24 h'], [7, '7 jours'], [28, '4 semaines']], DIRECT = 0.125, DUREES_D = [[DIRECT, 'Direct'], ...DUREES]; // (30/12) Direct : les 3 dernières heures, minute par minute
 export const marge = () => parseFloat(getComputedStyle(document.querySelector('.feuille')).paddingLeft) || 20;
 // textes venus du journal : espaces insécables devant : ; ! ? % et dans les guillemets
 export const typo = (s) => String(s ?? '').replace(/(\p{L})'/gu, '$1’').replace(/« /g, '«' + NB).replace(/ (?=[»:;!?%])/g, NB);

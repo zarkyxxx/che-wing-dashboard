@@ -5,7 +5,7 @@ import { compte } from '../commun/graph.js';
 import { dessine } from './creature.js';
 import { gomme } from './gomme.js';
 import { journalDuJeu } from './journal.js';
-import { h, boule, etat, lien, choix, DUREES, marge, phraseCoffre, compare, maj, quoi, chiffre, signe, typo, somme, fin, H, J, NB } from './outils.js';
+import { h, boule, etat, lien, choix, DUREES_D, DIRECT, marge, phraseCoffre, compare, maj, quoi, chiffre, signe, typo, somme, fin, H, J, NB } from './outils.js';
 
 export function robux(R, auj, combien = 28, evenements) { // R : jours complets
   const d = fin(R), s7 = somme(R.slice(-7)), hote = h('div'); if (!d || !somme(R)) return [h('p.calme', 'Aucun Robux gagné pour l’instant.')];
@@ -21,11 +21,11 @@ export function fiche(id, hote0) {
   const n = h('b.nombre'), l = h('span'), d = h('p.tend'), u = h('p.tend.maj'), disque = h('div.disque');
   const tete = h('header.dedans', h('div.miroir', dessine(g.enligne ? '' : 'dort')), disque, h('div.contenu', lien('a.retour', '', null, signe('gauche'), 'Tous les jeux'), h('div.qui', boule(g), h('h1', g.nom)), h('p.direct', n, ' ', l), d, u));
   // la courbe principale
-  const hote = h('div.bord'), pts = (v) => (v === 28 ? mois(g.picsJour) : m.courbe(g, v)), plein = (v) => pts(v).some((p) => p[1] > 0); let duree = [1, 7, 28].find((v) => plein(v) && pts(v).length > 2) || [1, 7, 28].find(plein) || 1, courbe = null;
+  const hote = h('div.bord'), pts = (v) => (v === 28 ? mois(g.picsJour) : m.courbe(g, v)), plein = (v) => pts(v).some((p) => p[1] > 0); let duree = (g.enligne ? [DIRECT, 1, 7, 28] : [1, 7, 28]).find((v) => plein(v) && pts(v).length > 2) || [1, 7, 28].find(plein) || 1, courbe = null;
   const nomRecord = () => `${m.ouvert ? 'record' : 'plus haut relevé'}${g.record.v ? ', ' + f.quel(g.record.t) : ''}`;
-  const trace = (v) => { duree = v; const o = { pas: v === 28 ? J : H, nom: v === 28 ? 'Le plus de joueurs en même temps, jour par jour' : 'Joueurs en ligne', fin: v !== 28, evenements: rep(v), dents: rep(v).length < 16, bord: marge() }; if (!plein(v)) { hote.replaceChildren(h('p.plat', { 1: 'Personne depuis 24 heures.', 7: 'Personne depuis 7 jours.', 28: 'Personne depuis 4 semaines.' }[v])); courbe = null; } else if (courbe) courbe.maj(pts(v), o); else courbe = gomme(hote, { points: pts(v), unite: 'joueurs', hauteur: etat.grand ? 290 : 230, ...o }); };
+  const trace = (v) => { duree = v; const o = { pas: v === 28 ? J : v < 1 ? 6e5 : H, nom: v === 28 ? 'Le plus de joueurs en même temps, jour par jour' : 'Joueurs en ligne', fin: v !== 28, evenements: rep(v), dents: rep(v).length < 16, bord: marge() }; if (!plein(v)) { hote.replaceChildren(h('p.plat', { [DIRECT]: 'Personne depuis 3 heures.', 1: 'Personne depuis 24 heures.', 7: 'Personne depuis 7 jours.', 28: 'Personne depuis 4 semaines.' }[v])); courbe = null; } else if (courbe) courbe.maj(pts(v), o); else courbe = gomme(hote, { points: pts(v), unite: 'joueurs', hauteur: etat.grand ? 290 : 230, ...o }); };
   const S = [h('nav.liens.large', { 'aria-label': 'Liens du jeu' }, h('a', { href: g.lien, target: '_blank', rel: 'noopener' }, 'Page du jeu'), h('a', { href: g.stats, target: '_blank', rel: 'noopener' }, 'Creator Hub'), lien('a', 'comparer', [g, ...m.jeux.filter((x) => x !== g)].slice(0, 2).map((x) => x.id).join(','), 'Comparer')),
-    h('section.large.s-courbe', h('div.titre', h('h2', 'Les joueurs'), choix(DUREES, duree, trace, 'Durée de la courbe')), hote, h('div.faits', chiffre(f.n(g.pic24), 'pic sur 24 h', 'pic24'), chiffre(g.record.v ? f.n(g.record.v) : '–', nomRecord(), 'record'))), journalDuJeu(g)];
+    h('section.large.s-courbe', h('div.titre', h('h2', 'Les joueurs'), choix(DUREES_D, duree, trace, 'Durée de la courbe')), hote, h('div.faits', chiffre(f.n(g.pic24), 'pic sur 24 h', 'pic24'), chiffre(g.record.v ? f.n(g.record.v) : '–', nomRecord(), 'record'))), journalDuJeu(g)];
   if (P) {
     const Jr = mois(P.joueurs), dj = fin(Jr), hj = h('div');
     S.push(h('section.s-jour', h('h2', 'Combien par jour'), dj ? [h('div.faits', chiffre(f.n(dj[1]), `joueur${dj[1] > 1 ? 's' : ''} ${f.quel(dj[0])}`, 'joueurs', r.joueursAvant >= 1 && P.joueurs.length > 7 ? `${f.n(r.joueursAvant)} par jour la semaine d’avant` : null)), hj] : h('p.calme', 'Pas encore de journée complète.')));

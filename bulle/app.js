@@ -10,9 +10,9 @@ import { ecranJournal, dernieres } from './journal.js';
 import { ecranComparer } from './comparer.js';
 import { chercher } from './cherche.js';
 import { fiche, robux } from './fiche.js';
-import { $, h, etat, adresse, lis, lien, boule, choix, DUREES, marge, phraseCoffre, compare, maj, signe, typo, H, J, NB } from './outils.js';
+import { $, h, etat, adresse, lis, lien, boule, choix, DUREES_D, DIRECT, marge, phraseCoffre, compare, maj, signe, typo, H, J, NB } from './outils.js';
 
-let m, scene, page = null, ecran = null, lignes = new Map(), courbeG = null, duree = 1, comparaison = null; const hauteurs = {}, large = matchMedia('(min-width:1000px)');
+let m, scene, page = null, ecran = null, lignes = new Map(), courbeG = null, duree = DIRECT, comparaison = null; const hauteurs = {}, large = matchMedia('(min-width:1000px)');
 
 // ---------- accueil : une colonne de boules, surface proportionnelle aux joueurs
 const tendance = (g) => (compare(g.enligne, g.hier) || []).join(' ');
@@ -28,12 +28,12 @@ function remplis(vif) {
 const enveloppe = (e) => { if (e) e.classList.add('s-origine'); return e || ''; };
 const SENS = { bien: 'en hausse', mal: 'en baisse' };
 function bouge() { const L = m.essentiel(6).filter((p) => p.jeu).slice(0, 4); return L.length ? h('ul.bouge', L.map((p) => h('li', lien('a', 'jeu', p.jeu.id, boule(p.jeu), h('span', h('b', p.jeu.nom, SENS[p.ton] && signe(p.ton, SENS[p.ton])), p.texte))))) : h('p.calme', m.total.heures.length < 48 ? 'Pas encore assez de relevés pour voir ce qui bouge.' : `Rien de spécial${NB}: tout est dans les habitudes.`); }
-const ptsG = () => (duree === 28 ? m.total.picsJour.slice(-28) : m.courbe(m.total, duree)), optG = () => ({ pas: duree === 28 ? J : H, fin: duree !== 28, bord: marge(), evenements: m.journal.filter((n) => n.t > Date.now() - duree * J).map((n) => ({ t: n.t, nom: `${n.jeu.nom}${n.version ? ' ' + n.version : ''}${NB}: ${typo(n.titre)}` })) });
+const ptsG = () => (duree === 28 ? m.total.picsJour.slice(-28) : m.courbe(m.total, duree)), optG = () => ({ pas: duree === 28 ? J : duree < 1 ? 6e5 : H, fin: duree !== 28, bord: marge(), evenements: m.journal.filter((n) => n.t > Date.now() - duree * J).map((n) => ({ t: n.t, nom: `${n.jeu.nom}${n.version ? ' ' + n.version : ''}${NB}: ${typo(n.titre)}` })) });
 function accueil() {
   const hote = h('div.bord'); $('p-accueil').replaceChildren(
     h('section.s-jeux', m.mauvaiseCle && phraseCoffre(), h('h2', 'Qui joue à quoi'), h('div', { id: 'liste' })),
     h('section.s-bouge', h('h2', 'Ce qui a bougé'), bouge()),
-    h('section.s-courbe', h('div.titre', h('h2', 'Tout le groupe'), choix(DUREES, duree, (v) => { duree = v; courbeG.maj(ptsG(), optG()); }, 'Durée de la courbe')), hote),
+    h('section.s-courbe', h('div.titre', h('h2', 'Tout le groupe'), choix(DUREES_D, duree, (v) => { duree = v; courbeG.maj(ptsG(), optG()); }, 'Durée de la courbe')), hote),
     h('section.s-robux', h('h2', 'Robux gagnés'), m.ouvert ? robux(m.total.robux, m.total.robuxAuj) : phraseCoffre(), m.ouvert && lien('a.bouton', 'argent', null, 'La banque et les ventes')),
     m.ouvert && enveloppe(origine(m, null, { lien: (g) => adresse('jeu', g.id) })),
     h('section.s-maj', h('h2', 'Dernières mises à jour'), dernieres()),
@@ -42,8 +42,9 @@ function accueil() {
 // ---------- l'argent (30/12, « c'est où la banque, je trouve pas » : elle était 2 écrans et demi plus bas sur l'accueil)
 function ecranArgent(hote) { hote.replaceChildren(...[h('h1.titre-page', 'Argent'), m.ouvert ? null : phraseCoffre('La banque et les ventes sont réservées'), enveloppe(banque(m)), m.ouvert && h('section.s-robux', h('h2', 'Robux gagnés'), robux(m.total.robux, m.total.robuxAuj)), ventes(null)].filter(Boolean)); }
 const pied = () => h('footer.pied', h('p.releve'));
+const age = () => { const e = $('etat'); if (m && e) e.textContent = m.vivant() ? `en direct, il y a ${Math.max(0, Math.round((Date.now() - m.direct) / 1000))}${NB}s` : 'relevé ' + f.ilya(m.maj); }; setInterval(() => { if (!document.hidden) age(); }, 1000);
 function direct() { // seuls les textes et la taille des bulles changent : la page ne saute jamais
-  const t = m.total, c = compare(t.enligne, t.hier), r = t.record; $('etat').textContent = m.vivant() ? 'en direct' : 'relevé ' + f.ilya(m.maj); scene.montre(t.enligne, r.v, f.n(t.enligne), r.v == null ? '' : t.enligne >= r.v ? (m.ouvert ? 'record du groupe battu' : 'au plus haut depuis les relevés') : `${m.ouvert ? 'record' : 'plus haut relevé'}${NB}: ${f.n(r.v)} joueurs, ${f.jourCourt(r.t)}`); for (const e of document.querySelectorAll('#scene .nb .v')) compte(e, t.enligne);
+  const t = m.total, c = compare(t.enligne, t.hier), r = t.record; age(); scene.montre(t.enligne, r.v, f.n(t.enligne), r.v == null ? '' : t.enligne >= r.v ? (m.ouvert ? 'record du groupe battu' : 'au plus haut depuis les relevés') : `${m.ouvert ? 'record' : 'plus haut relevé'}${NB}: ${f.n(r.v)} joueurs, ${f.jourCourt(r.t)}`); for (const e of document.querySelectorAll('#scene .nb .v')) compte(e, t.enligne);
   $('dit').replaceChildren(...(c ? [h('strong', c[0]), ' ', h('span', `${c[1]} à la même heure (${f.n(t.hier)})`)] : t.pic24 == null ? [] : [h('strong', f.n(t.pic24)), ' ', h('span', `au plus haut depuis 24${NB}h`)]));
   for (const p of document.querySelectorAll('.releve')) p.textContent = `Chiffres relevés ${f.ilya(m.maj)}, à ${f.heure(m.maj)}. ${m.vivant() ? 'Les joueurs en ligne se mettent à jour tout seuls.' : 'Le direct ne répond pas pour le moment.'}`; }
 // les tailles des boules changent peu d'un relevé à l'autre : on les refait seulement au premier direct ou si un jeu bouge vraiment, sans déplacer ce qui est lu
