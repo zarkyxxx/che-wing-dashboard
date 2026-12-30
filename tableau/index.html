@@ -15,8 +15,10 @@
 <link rel="preload" href="archivo.woff2" as="font" type="font/woff2" crossorigin>
 <!-- vite -->
 <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin><link rel="preconnect" href="https://games.roproxy.com" crossorigin><link rel="preconnect" href="https://tr.rbxcdn.com">
-<link rel="modulepreload" href="app.js"><link rel="modulepreload" href="chercher.js"><link rel="modulepreload" href="comparer.js"><link rel="modulepreload" href="journal.js"><link rel="modulepreload" href="outils.js"><link rel="modulepreload" href="../commun/donnees.js"><link rel="modulepreload" href="../commun/graph.js"><link rel="modulepreload" href="../commun/mots.js">
+<link rel="modulepreload" href="app.js"><link rel="modulepreload" href="chercher.js"><link rel="modulepreload" href="comparer.js"><link rel="modulepreload" href="journal.js"><link rel="modulepreload" href="outils.js"><link rel="modulepreload" href="../commun/donnees.js">
+<link rel="modulepreload" href="../commun/origine.js"><link rel="modulepreload" href="../commun/graph.js"><link rel="modulepreload" href="../commun/mots.js">
 <!-- fin vite -->
+<link rel="stylesheet" href="../commun/origine.css">
 <link rel="stylesheet" href="style.css">
 <script>try { const t = localStorage.getItem('cwi-tableau-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
 </head>
@@ -53,6 +55,7 @@
         <section class="groupe" id="groupe" aria-labelledby="t-groupe" hidden><div class="ligne-titre"><h2 id="t-groupe">Le groupe entier</h2><div class="bascule" id="periode" role="group" aria-label="Durée des courbes"></div></div><div id="courbe-groupe"></div></section>
         <section class="robux" id="robux" aria-label="Robux" hidden></section>
       </div>
+      <div class="or-page" id="origine" hidden></div>
     </div>
     <section id="v-journal" class="journal" aria-label="Journal des mises à jour" hidden></section>
     <section id="v-comparer" class="comparer" aria-label="Comparer des jeux" hidden></section>

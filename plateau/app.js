@@ -1,4 +1,5 @@
 // Plateau : chaque jeu est un plateau de construction, et chaque habitant est un joueur en ligne.
+import { origine } from '../commun/origine.js';
 import { charge, f, suite, cle } from '../commun/donnees.js';
 import { graph, compte } from '../commun/graph.js';
 import { Plateau, Vue } from './plateau.js';
@@ -57,6 +58,7 @@ function compose() {
     if (deux) { y = 20; larg.forEach((o, i) => { const l = ((o.P.N + o.P.M) / 2) * u; o.marge = 8; y = Math.max(y, place(o, u, i % 2 ? L - l - 10 : l + 10, 150 + i * 70, 128)); }); y += 20; } else for (const o of larg) { o.marge = 8; y = place(o, u, L / 2, y + 140, 140) + 4; }
     g = y + 4; d = y + (deux ? 0 : 62); const col = deux ? 3 : 2, C = deux ? [y, y + 60, y + 20] : [g, d]; pt.forEach((o, i) => { const k = i % col, l = ((o.P.N + o.P.M) / 2) * u, T = 108, cx = deux ? (L / 3) * (k + 0.5) : k ? L - l - 6 : l + 6; o.marge = 6; C[k] = place(o, u, cx, C[k] + T, T) + 14; }); ul.style.height = Math.max(...C, y) + 'px'; }
 }
+const brique = (e) => { if (e) e.classList.add('brique', 'd-ou'); return e; };
 function accueil(hote) {
   const t = m.total, n = h('span.total__n'), td = h('span.total__td'), L = [];
   const etat = h('p.etat', { role: 'status' }), cours = h('div.courbe'), leg = h('p.legende'), rep = h('p.aide', {}, 'Chaque triangle est une mise à jour notée dans le journal.');
@@ -65,7 +67,7 @@ function accueil(hote) {
   const der = m.journal.slice(0, 5), maje = h('section.recent.brique', {}, h('div.barre', {}, h('h2', {}, 'Mises à jour'), h('a.suite', { href: lien('journal') }, 'Tout le journal')), h('ul', {}, der.map((x) => h('li', {}, h('a', { href: lien('jeu=' + x.jeu.id) }, image(x.jeu), h('span', {}, h('strong', {}, x.jeu.nom + (x.version ? ' ' + x.version : '')), h('span.recent__t', {}, fr(x.titre))), h('time', {}, f.ilya(x.t)))))));
   iles = m.jeux.map(ileDe);
   pose(hote, h('header.haut', {}, h('div.marque', {}, h('img', { src: '../img/groupe.png', alt: '', width: '64', height: '64' }), h('span', {}, 'Che-wing Industries')), etat),
-    h('section.total', {}, h('h1', {}, n, h('span.total__mot', {}, 'joueurs en ligne')), td), robux, h('section.monde', { 'aria-label': 'Les jeux' }, h('h2.vh', {}, 'Les jeux'), h('ul.archipel', { 'data-deborde': '' }, iles.map((o) => o.li))), leg, bouge,
+    h('section.total', {}, h('h1', {}, n, h('span.total__mot', {}, 'joueurs en ligne')), td), robux, h('section.monde', { 'aria-label': 'Les jeux' }, h('h2.vh', {}, 'Les jeux'), h('ul.archipel', { 'data-deborde': '' }, iles.map((o) => o.li))), leg, bouge, m.ouvert ? brique(origine(m, null, { lien: (g) => lien('jeu=' + g.id) })) : null,
     h('section.groupe.brique', {}, h('div.barre', {}, h('h2', {}, 'Tout le groupe'), choixPeriode()), cours, rep), maje, bas());
   let G; const courbe = () => { const p = points(m, t); leg.textContent = `Un personnage, c’est un joueur en ligne. Le mur du fond montre ${PERIODES.find((x) => x[0] === periode())[2]}, maintenant en rose. Un drapeau : mis à jour depuis moins de 24${NB}h.`; const ev = m.journal.filter((x) => !x.auto && x.t > Date.now() - periode() * 864e5).map((x) => ({ t: x.t, nom: `${x.jeu.nom}${x.version ? ' ' + x.version : ''} : ${x.titre}` })); rep.hidden = !ev.length || p.points.length < 2; rep.parentElement?.classList.toggle('groupe--court', p.points.length < 2); const o = { ...p, nom: 'Joueurs en ligne', unite: 'joueurs', hauteur: innerWidth < 700 ? 200 : 290, evenements: ev }; if (G) G.neuf().maj(p.points, { ...p, evenements: ev }); else G = graph(cours, o); };
   const direct = (glisse) => { const [a, b] = m.vivant() ? ['vif', 'En direct'] : ['', 'Relevé ' + f.ilya(m.maj)]; etat.className = 'etat ' + a; if (etat.textContent !== b) etat.textContent = b; if (glisse) compte(n, t.enligne); else { n._v = t.enligne; n._d = 1; n.textContent = f.n(t.enligne); } n.style.setProperty('--l', Math.max(3, f.n(t.enligne).length)); td.dataset.s = Math.sign(Math.round((t.delta || 0) * 100)); td.textContent = t.delta == null ? (suivi24(t) ? `jusqu’à ${f.n(t.pic24)} en 24${NB}h` : 'Pas encore de relevé d’hier pour comparer') : `${f.delta(t.delta)} par rapport à hier à la même heure (${f.n(t.hier)})`; };

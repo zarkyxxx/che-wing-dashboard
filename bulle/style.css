@@ -123,3 +123,6 @@ section{padding:42px 0 34px}h2,.titre-page{font-size:42px}section h2{margin-bott
 @keyframes colle{0%{transform:scale(0)}8%{transform:scale(1.25)}16%{transform:scale(1)}44%{transform:scale(1)}70%{transform:scale(.55)}92%,100%{transform:scale(0)}}@keyframes surpris{0%{transform:none}6%{transform:scale(1.14,.9)}24%{transform:scale(1.08)}30%{transform:scaleY(.07)}36%{transform:none}42%{transform:scaleY(.07)}48%,100%{transform:none}}
 .rate .colle{transform:scale(1)}.rate .anneau{opacity:.35}html:not(.charge) .feuille{visibility:hidden}
 @media (max-width:359px){.menu{padding-inline:8px}.menu a,.menu button{font-size:14px;padding:0 6px}.bandeau{font-size:38px!important}.liens{gap:4px 18px}}
+
+/* (30/12) d'où viennent les joueurs */
+.s-origine{--or-orga:var(--rose);--or-pub:var(--prune);--or-doux:var(--encre2);--or-ligne:var(--fil);--or-gros:var(--gros);--or-graisse:400}.s-origine .or-v{font:400 21px/1 var(--gros)}.s-origine .or-v small{font:500 14px/1.2 var(--texte)}.s-origine .or-barre{height:18px}.s-origine .or-barre i,.s-origine .or-piste i{border-radius:9px}.s-origine .or-jeux img{border-radius:50%}.s-origine .or-j i:first-child{border-radius:7px 7px 0 0}

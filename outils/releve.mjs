@@ -38,10 +38,12 @@ export const MESURES = [['DailyActiveUsers', 'D', 28], ['Visits', 'D', 28], ['Av
 async function prives(ids, cle) {
   const B = 'https://apis.roblox.com/analytics-query-api/', T = { 'x-api-key': cle, 'Content-Type': 'application/json' }, fin = new Date(Math.ceil(Date.now() / 36e5) * 36e5), z = (d) => d.toISOString().slice(0, 19) + 'Z'; let refus = 0;
   const demande = async (id, corps) => { let r = await J(`${B}v1/universes/${id}/metrics`, { method: 'POST', headers: T, body: JSON.stringify(corps) }); for (let k = 0; k < 12 && !r.done; k++) { await dors(1500); r = await J(B + r.path, { headers: T }); } if (r.error || !r.done) throw new Error('requête ' + (r.error?.code || 'trop longue')); return r.response?.values || []; };
-  const o = {}, file = ids.flatMap((id) => [...MESURES.map((m) => [id, m]), [id, ['Sources']]]);
+  const o = {}, file = ids.flatMap((id) => [...MESURES.map((m) => [id, m]), [id, ['Sources']], [id, ['SourcesD']]]);
   await Promise.all([1, 2, 3].map(async () => { while (file.length) { const [id, [m, g, j]] = file.shift(); const x = (o[id] ||= {});
     try {
       if (m === 'Sources') { const f = new Date(Math.floor(Date.now() / 864e5) * 864e5); x.Sources = (await demande(id, { metric: 'UniqueUsersWithPlaySessions', granularity: 'None', breakdown: ['AcquisitionSource'], startTime: z(new Date(f - 7 * 864e5)), endTime: z(f) })).map((v) => [v.breakdowns[0].value, v.dataPoints[0]?.value || 0]); continue; }
+      // (30/12) la même chose jour par jour, pour voir l'organique et la pub bouger : [jour de départ, { source : [joueurs…] }]
+      if (m === 'SourcesD') { const d = new Date(Math.floor(Date.now() / 864e5 - 28) * 864e5), s = {}; for (const v of await demande(id, { metric: 'UniqueUsersWithPlaySessions', granularity: 'OneDay', breakdown: ['AcquisitionSource'], startTime: z(d), endTime: z(fin) })) { const a = []; for (const p of v.dataPoints || []) a[Math.round((Date.parse(p.time) - d) / 864e5)] = p.value; s[v.breakdowns[0].value] = Array.from(a, (y) => y ?? null); } x.SourcesD = [d.toISOString().slice(0, 13), s]; continue; }
       const pas = g === 'H' ? 36e5 : 864e5, deb = g === 'H' ? new Date(fin - j * 864e5) : new Date(Math.floor(Date.now() / 864e5 - j) * 864e5), a = [];
       for (const p of (await demande(id, { metric: m, granularity: g === 'H' ? 'OneHour' : 'OneDay', startTime: z(deb), endTime: z(fin) }))[0]?.dataPoints || []) a[Math.round((Date.parse(p.time) - deb) / pas)] = Math.round(p.value * 1e4) / 1e4;
       x[m + g] = [deb.toISOString().slice(0, 13), Array.from(a, (v) => v ?? null)];

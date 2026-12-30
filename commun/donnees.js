@@ -42,6 +42,8 @@ export const propre = (n) => n.replace(/\[[^\]]*\]/g, '').replace(/[\p{Extended_
 // ---------- calculs
 const serie = (x, pas) => { if (!x || !x[1]) return []; const d = Date.parse(x[0] + ':00:00Z'); return x[1].map((v, i) => [d + i * pas, v]).filter((p) => p[1] != null && p[0] < Date.now()); };
 const der = (L) => (L.length ? L[L.length - 1][1] : null), moy = (L) => (L.length ? L.reduce((a, p) => a + p[1], 0) / L.length : null), som = (L) => L.reduce((a, p) => a + p[1], 0);
+// arrivées par jour et par source : [[jour, { nom : joueurs }]…], les noms de Roblox traduits et regroupés
+const arrivees = (x) => { if (!x || !x[1]) return []; const d = Date.parse(x[0] + ':00:00Z'), M = new Map(); for (const [k, L] of Object.entries(x[1])) L.forEach((v, i) => { if (v == null) return; const t = d + i * J, o = M.get(t) || {}, n = SOURCES[k] || 'Autre'; o[n] = (o[n] || 0) + v; M.set(t, o); }); return [...M].filter((p) => p[0] < Date.now()).sort((a, b) => a[0] - b[0]); };
 const minuit = () => new Date().setHours(0, 0, 0, 0);
 function courbeH(nous, eux) { // pics heure par heure : Roblox d'abord, puis nos relevés
   const m = new Map(); for (const [t, v] of eux) m.set(Math.floor(t / H), v); for (const [k, v] of nous) m.set(k, Math.max(v, m.get(k) ?? 0)); return [...m].sort((a, b) => a[0] - b[0]).map(([k, v]) => [k * H, Math.round(v)]); }
@@ -65,7 +67,7 @@ export async function charge() {
     o.record = o.picsJour.reduce((a, p) => (p[1] > a.v ? { v: p[1], t: p[0] } : a), { v: 0, t: null }); if (h.r[0] >= o.record.v && h.r[0]) o.record = { v: h.r[0], t: h.r[1] * 6e4 };
     const deb = h.s.find((p) => p[0] * 6e4 >= minuit() - 12e5); o.visitesAuj = deb && deb[2] != null && deb[0] * 6e4 < minuit() + 36e5 ? g.visites - deb[2] : null;
     o.prive = x && { joueurs: serie(x.DailyActiveUsersD, J), temps: serie(x.AveragePlayTimeMinutesPerDAUD, J), partie: serie(x.AverageSessionLengthMinutesD, J), retour1: serie(x.ForwardD1RetentionD, J), retour7: serie(x.ForwardD7RetentionD, J), robux: serie(x.DailyRevenueD, J), payeurs: serie(x.PayingUsersD, J), robuxHeures: serie(x.ItemMonetizationRevenueH, H),
-      pub: { clics: serie(x.SponsoredAdsClicksD, J), vues: serie(x.SponsoredAdsImpressionsD, J), depense: serie(x.SponsoredAdsSpendUsdD, J) }, sources: [] };
+      pub: { clics: serie(x.SponsoredAdsClicksD, J), vues: serie(x.SponsoredAdsImpressionsD, J), depense: serie(x.SponsoredAdsSpendUsdD, J) }, sources: [], arrivees: arrivees(x.SourcesD) };
     if (o.prive) { const s = {}; for (const [k, v] of x.Sources || []) s[SOURCES[k] || 'Autre'] = (s[SOURCES[k] || 'Autre'] || 0) + v; const t = Object.values(s).reduce((a, b) => a + b, 0); o.prive.sources = Object.entries(s).filter((e) => e[1] > 0).sort((a, b) => b[1] - a[1]).map(([nom, v]) => ({ nom, v, part: v / t }));
       const P = o.prive; o.resume = { joueursHier: der(P.joueurs), jourHier: P.joueurs.length ? P.joueurs[P.joueurs.length - 1][0] : null, quand: P.joueurs.length ? f.quel(P.joueurs[P.joueurs.length - 1][0]) : null, joueursAvant: moy(P.joueurs.slice(-8, -1)), temps: der(P.temps), retour1: pondere(P.retour1, P.joueurs, 7), retour7: pondere(P.retour7, P.joueurs, 14), robuxHier: der(P.robux), robux7: som(P.robux.slice(-7)), robuxAuj: som(P.robuxHeures.filter((p) => p[0] >= minuit())), payeurs: der(P.payeurs),
         pub7: { clics: som(P.pub.clics.slice(-7)), vues: som(P.pub.vues.slice(-7)), depense: som(P.pub.depense.slice(-7)) } }; } else o.resume = null;
@@ -106,6 +108,11 @@ export async function charge() {
   m.reperes = (g, j) => g.journal.filter((n) => n.t > Date.now() - j * J).map((n) => ({ t: n.t, nom: (n.version ? n.version + ' : ' : '') + n.titre }));
   // les n phrases les plus utiles, une par jeu au plus
   m.essentiel = (n = 4) => { const vu = new Set(), L = []; for (const p of m.phrases) { const k = p.jeu ? p.jeu.id : 0; if (!vu.has(k)) { vu.add(k); L.push(p); if (L.length === n) break; } } return L; };
+  // (30/12) d'où viennent les joueurs : part organique et part de la pub sur les n derniers jours connus. null si on ne sait rien (coffre fermé, pas encore relevé)
+  m.origine = (g, n = 7) => { const T = new Map(); for (const x of g ? [g] : m.jeux) for (const [t, s] of x.prive?.arrivees || []) { const o = T.get(t) || {}; for (const k in s) o[k] = (o[k] || 0) + s[k]; T.set(t, o); }
+    const ref = Math.max(...m.jeux.flatMap((x) => (x.prive?.arrivees || []).slice(-1).map((p) => p[0]))), jours = [...T].sort((a, b) => a[0] - b[0]), der = jours.filter((p) => p[0] > ref - n * J), // les mêmes jours pour tous les jeux
+      s = {}; if (!der.length) return null; for (const [, x] of der) for (const k in x) s[k] = (s[k] || 0) + x[k]; const total = Object.values(s).reduce((a, b) => a + b, 0), pub = s.Pub || 0, somme = (x) => Object.values(x).reduce((a, b) => a + b, 0);
+    return { total, pub, orga: total - pub, part: total ? 1 - pub / total : null, jours: der.length, fin: der[der.length - 1][0], L: Object.entries(s).filter((e) => e[1] > 0).map(([nom, v]) => ({ nom, v, part: v / total, pub: nom === 'Pub' })).sort((a, b) => b.v - a.v), serie: jours.map(([t, x]) => [t, somme(x) - (x.Pub || 0), x.Pub || 0]) }; };
   m.vivant = () => m.direct && Date.now() - m.direct < 6e4; m.jeu = (id) => m.jeux.find((g) => String(g.id) === String(id)); return m;
 }
 // retours : moyenne des derniers jours, pesée par le nombre de joueurs (un jour à 2 joueurs ne doit pas donner « 50 % »). Moins de 30 joueurs : pas assez pour conclure.

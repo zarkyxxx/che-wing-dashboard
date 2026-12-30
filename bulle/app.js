@@ -1,4 +1,5 @@
 // Design « Bulle » : la créature du groupe gonfle une bulle dont la surface suit les joueurs en direct.
+import { origine } from '../commun/origine.js';
 import { charge, f, suite } from '../commun/donnees.js';
 import { compte } from '../commun/graph.js';
 import { Scene, dessine, regard, calme } from './creature.js';
@@ -22,6 +23,7 @@ function liste() { // les jeux où il y a du monde, puis les autres
 function remplis(vif) {
   const top = Math.max(1, ...m.jeux.map((g) => g.enligne)), D = Math.max(...[...lignes.values()].map((x) => x.base)); for (const g of m.jeux) { const L = lignes.get(g.id); if (!L) continue; compte(L.n, g.enligne); L.t.textContent = tendance(g); L.u.textContent = maj(g, etat.grand); L.a.setAttribute('aria-label', `${g.nom} : ${f.n(g.enligne)} joueurs en ligne. ${tendance(g)} ${maj(g, true)}`); if (vif && L.n0) L.b.style.transform = `scale(${Math.min(1.2, Math.max(52, D * Math.sqrt(g.enligne / top)) / L.base).toFixed(3)})`; }
   const ol = $('liste').querySelector('ol:not(.calmes)'); if (!vif || !ol) return; const av = [...ol.children], ap = m.jeux.map((g) => lignes.get(g.id)?.el).filter((e) => av.includes(e)); if (ap.every((e, i) => e === av[i])) return; const y = new Map(av.map((e) => [e, e.offsetTop])); ol.append(...ap); if (!calme.matches) for (const e of ap) { const d = y.get(e) - e.offsetTop; if (d) e.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 620, easing: 'cubic-bezier(.3,1.3,.5,1)' }); } }
+const enveloppe = (e) => { if (e) e.classList.add('s-origine'); return e || ''; };
 const SENS = { bien: 'en hausse', mal: 'en baisse' };
 function bouge() { const L = m.essentiel(6).filter((p) => p.jeu).slice(0, 4); return L.length ? h('ul.bouge', L.map((p) => h('li', lien('a', 'jeu', p.jeu.id, boule(p.jeu), h('span', h('b', p.jeu.nom, SENS[p.ton] && signe(p.ton, SENS[p.ton])), p.texte))))) : h('p.calme', m.total.heures.length < 48 ? 'Pas encore assez de relevés pour voir ce qui bouge.' : `Rien de spécial${NB}: tout est dans les habitudes.`); }
 const ptsG = () => (duree === 28 ? m.total.picsJour.slice(-28) : m.courbe(m.total, duree)), optG = () => ({ pas: duree === 28 ? J : H, fin: duree !== 28, bord: marge(), evenements: m.journal.filter((n) => n.t > Date.now() - duree * J).map((n) => ({ t: n.t, nom: `${n.jeu.nom}${n.version ? ' ' + n.version : ''}${NB}: ${typo(n.titre)}` })) });
@@ -30,6 +32,7 @@ function accueil() {
     h('section.s-jeux', m.mauvaiseCle && phraseCoffre(), h('h2', 'Qui joue à quoi'), h('div', { id: 'liste' })),
     h('section.s-bouge', h('h2', 'Ce qui a bougé'), bouge()),
     h('section.s-courbe', h('div.titre', h('h2', 'Tout le groupe'), choix(DUREES, duree, (v) => { duree = v; courbeG.maj(ptsG(), optG()); }, 'Durée de la courbe')), hote),
+    m.ouvert && enveloppe(origine(m, null, { lien: (g) => adresse('jeu', g.id) })),
     h('section.s-robux', h('h2', 'Robux gagnés'), m.ouvert ? robux(m.total.robux, m.total.robuxAuj) : phraseCoffre()),
     h('section.s-maj', h('h2', 'Dernières mises à jour'), dernieres()),
     h('footer.pied', h('p.devise2', { lang: 'en' }, 'We chew gum and create worlds.'), h('p.releve'), h('p', h('a', { href: '../' + suite() }, 'Changer de design'))));

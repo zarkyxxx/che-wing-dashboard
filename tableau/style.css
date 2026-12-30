@@ -284,3 +284,6 @@ path.s0 { stroke: var(--s0); } path.s1 { stroke: var(--s1); } path.s2 { stroke: 
   .page { --m: 32px; --d: 168px; --h1: 92px; --h2: 76px; --h3: 62px; } .cel.c-courbe { width: 260px; } .age { margin-left: 276px; }
   .choix, .nav { justify-content: flex-start; gap: 36px; } .total .nb { font-size: 132px; } .notes ol, .d-suite { grid-template-columns: 1fr 1fr; gap: 24px 40px; } .b-courbe, .b-journal { grid-column: 1 / -1; } .d-fiche { grid-template-columns: 1fr 1fr; align-items: start; } .d-fiche .vignette { grid-row: span 2; } .k-outils { display: flex; justify-content: space-between; } .feuille { --mesure: 190px; } .k-choix button { font-size: 15px; grid-template-columns: 34px 1fr; } .k-choix .blason { width: 32px; }
 }
+
+/* (30/12) d'où viennent les joueurs */
+.origine { --or-orga: var(--encre); --or-pub: var(--s1); --or-doux: var(--gris); --or-ligne: var(--filet); } .or-page { padding: 34px var(--m) 0; background: var(--fond); position: relative; z-index: 1; } .or-page h2 { font-size: 18px; } .origine .or-barre i, .origine .or-piste i, .origine .or-j i:first-child { border-radius: 0; }

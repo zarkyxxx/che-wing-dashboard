@@ -315,3 +315,7 @@ input::placeholder { color: var(--gris); opacity: 1; }
 ::view-transition-old(v-aplat), ::view-transition-new(v-aplat) { height: 100%; width: 100%; object-fit: fill; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: .01s !important; transition-delay: 0s !important; } .mire i { transform: scaleY(.5) !important; } }
+
+/* (30/12) d'où viennent les joueurs */
+.origine { --or-orga: var(--craie); --or-pub: #D2691E; --or-doux: var(--gris); --or-ligne: var(--trait); --or-gros: 'League Gothic', sans-serif; --or-graisse: 400; } .origine .or-duo b { font-size: clamp(56px, 20cqi, 96px); } .origine .or-b b { font-size: clamp(38px, 13cqi, 60px) !important; } .origine .or-barre i, .origine .or-piste i, .origine .or-j i:first-child, .origine .or-duo span::before { border-radius: 0; } .origine .or-v { font: 400 30px/1 'League Gothic', sans-serif; } .origine .or-v small { font: 400 14px/1.2 inherit; font-family: Archivo, sans-serif; } .or-jeux img { border-radius: 0; }
+.or-ecran { background: var(--noir); min-height: 100dvh; scroll-snap-align: start; padding: calc(var(--haut) + 18px) 16px calc(var(--bas) + 16px); } .or-ecran h2 { font: 400 40px/1 'League Gothic', sans-serif; }

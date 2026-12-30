@@ -1,4 +1,5 @@
 // Vitrine, la page d'un jeu : l'affiche d'un côté, les chiffres de l'autre, comme une double page de magazine.
+import { origine } from '../commun/origine.js';
 import { f, suite } from '../commun/donnees.js';
 import { graph, compte } from '../commun/graph.js';
 import { $, H, J, N, PREUVE, RESERVE, T, adresse, aide, ajuste, bord, borne, cadre, chiffre, derniere, etat, etiquette, fraicheur, h, heure, icone, image, jourLong, large, largeur, lignes, note, periodes, pluriel, s, somme, sommeil, surs, teinte, tendance, titre } from './base.js';
@@ -23,7 +24,7 @@ export function fiche(hote, g, { retour }) {
     P && h('section.noir.s-temps', {}, h('.duo', {}, chiffre(f.min(r.temps), `de jeu par joueur${P.temps.length ? ' ' + f.quel(der(P.temps)[0]) : ''}`, 'temps', 'roi'), chiffre(f.min(der(P.partie)?.[1]), 'par connexion', 'partie'))),
     P && h('section.noir.s-retour', {}, titre('Sur 100 nouveaux joueurs'), h('.duo', {}, revient(r.retour1, 'reviennent le lendemain', 'retour1'), revient(r.retour7, 'reviennent une semaine après', 'retour7'))),
     P && h('section.plein.s-robux', {}, ...(somme(P.robux, (p) => p[1]) ? [h('.duo', {}, chiffre(N(jr[1]), `Robux ${f.quel(jr[0])}`, 'robux', 'roi'), h('.pilier', {}, chiffre(N(r.robux7), 'Robux en 7 jours'), chiffre(N(r.payeurs), `${pluriel(r.payeurs, 'acheteur', 'acheteurs')}${P.payeurs.length ? ' ' + f.quel(der(P.payeurs)[0]) : ''}`, 'payeurs'))), barres(P.robux, 'Robux par jour', 'Robux')] : [titre('Robux', 'robux'), h('p.reserve', { texte: 'Aucun Robux gagné sur les jours relevés.' })])),
-    P && P.sources.length > 0 && h('section.noir.s-sources', {}, titre('Par où ils arrivent', 'sources'), h('ul.sources', {}, P.sources.filter((x) => x.part >= 0.01).slice(0, 7).map((x) => h('li', {}, h('b.nb', { texte: T(f.pct(x.part)), 'data-fixe': 1, style: `font-size:${Math.round(borne(24, Math.sqrt(x.part) * (large.matches ? 235 : 165), 190))}px` }), h('span', { texte: x.nom }))))),
+    P && ((o) => { if (o) o.classList.add('noir', 's-sources'); return o; })(origine(m, g)),
     h('section.noir.s-avis', {}, titre('Ce qu’ils en pensent'), h('.trio', {}, chiffre(f.pct(g.aime), 'de pouces levés', 'aime', '', g.aime == null ? 'Aucun vote pour l’instant.' : `${N(g.plus)} pour, ${N(g.moins)} contre`), chiffre(N(g.favoris), 'en favori', 'favoris'), chiffre(N(g.visites), 'visites', 'visites', '', g.visitesAuj != null ? `${N(g.visitesAuj)} aujourd’hui` : null))),
     P && r.pub7.vues > 0 && h('section.plein.s-pub', {}, titre('La pub, 7 derniers jours'), h('.trio', {}, chiffre(f.dollar(r.pub7.depense), 'dépensés', 'pubDepense'), chiffre(N(r.pub7.clics), 'clics', 'pubClics'), chiffre(N(r.pub7.vues), 'affichages', 'pubVues'))),
     h('nav.liens', { 'aria-label': 'Sur Roblox' }, h('a', { href: g.lien, target: '_blank', rel: 'noopener', texte: 'Page du jeu' }), h('a', { href: g.stats, target: '_blank', rel: 'noopener', texte: 'Creator Hub' })),

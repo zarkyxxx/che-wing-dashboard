@@ -14,6 +14,7 @@ export const MOTS = {
   robux: 'Les Robux gagnés par le groupe, une fois la part de Roblox enlevée.',
   payeurs: 'Le nombre de personnes qui ont acheté quelque chose dans la journée.',
   sources: 'Par où les joueurs sont arrivés pendant les 7 derniers jours.',
+  origine: 'Organique : arrivés sans pub payée (accueil Roblox, amis, recherche, retours…). Pub : arrivés en cliquant sur une pub payée. Quelqu’un qui joue trois jours compte trois fois.',
   pubVues: 'Le nombre de fois où une image de pub a été affichée.',
   pubClics: 'Le nombre de fois où quelqu’un a cliqué sur la pub.',
   pubDepense: 'Ce que la pub a coûté. Un crédit de pub vaut un dollar.',

@@ -1,6 +1,7 @@
 // « Classement » : les jeux du groupe comme un championnat, dans une seule table en direct.
 // Deux règles tiennent tout le design : le jaune ne veut dire qu'une chose (en ce moment même),
 // et le filet sous chaque ligne est aussi une mesure (la barre proportionnelle de la colonne triée).
+import { origine } from '../commun/origine.js';
 import { charge, f, suite, cle } from '../commun/donnees.js';
 import { graph } from '../commun/graph.js';
 import { MOTS } from '../commun/mots.js';
@@ -123,6 +124,7 @@ function courbes(neuf) {
 
 // ---------- Robux du groupe : les barres foncées sont les 7 jours du total
 function robux() {
+  const o = m.ouvert && origine(m, null, { lien: (g) => adresse({ jeu: g.id }) }); $('origine').hidden = !o; if (o) $('origine').replaceChildren(o);
   const s = $('robux'); s.replaceChildren(); if (!m.ouvert) { s.append(h('p', { class: 'reserve' }, ctx.reserve())); return; }
   const t = m.total, auj = m.jeux.some((g) => g.prive?.robuxHeures.some((p) => p[0] >= new Date().setHours(0, 0, 0, 0))), q = t.robux.length ? f.quel(t.robux[t.robux.length - 1][0]) : null, hote = h('div', { class: 'g-robux' });
   s.append(h('div', { class: 'ligne-titre' }, h('h2', {}, aide('Robux gagnés', MOTS.robux, s))), h('p', { class: 'grand' }, f.n(t.robux7), h('small', {}, ' en 7 jours')), h('p', { class: 'contre' }, q ? `${f.n(t.robuxHier)} ${q}` : '', auj ? `, ${f.n(t.robuxAuj)} aujourd’hui` : ''), hote);
@@ -271,7 +273,7 @@ function detail(g, anime) {
   const pub = bloc('b-public', 'La page du jeu', `${MOTS.aime} ${MOTS.favoris} ${MOTS.visites}`), fPub = h('ul', { class: 'mesures' }), autre = m.jeux.find((x) => x !== g); pub.append(fPub);
   d3.append(...[img, h('div', { class: 'liens' }, h('a', { class: 'bouton', href: g.lien, target: '_blank', rel: 'noopener' }, 'Page du jeu'), h('a', { class: 'bouton', href: g.stats, target: '_blank', rel: 'noopener' }, 'Creator Hub'), aller(h('a', { class: 'bouton' }, 'Comparer'), { vue: 'comparer', ids: [g.id, autre.id] })), pub, ...(P && r ? [
     bloc('b-retours', 'Reviennent jouer', null, cent('Le lendemain', r.retour1, MOTS.retour1), cent('Une semaine après', r.retour7, MOTS.retour7)),
-    bloc('b-sources', 'D’où ils viennent', MOTS.sources, P.sources.length ? h('ul', { class: 'mesures' }, P.sources.slice(0, 5).map((s) => rang(s.nom, s.part < 0.01 ? 'moins de 1' + NB + '%' : f.pct(s.part), s.part))) : h('p', { class: 'rien' }, 'Pas assez d’arrivées pour le dire.')),
+    ((o) => { if (o) o.classList.add('b', 'b-sources'); return o; })(origine(m, g, { titre: h('h3', {}, 'D’où ils viennent') })),
   ] : [])].filter(Boolean)); boite.append(d1, d2, d3);
 
   function maj(premier) {

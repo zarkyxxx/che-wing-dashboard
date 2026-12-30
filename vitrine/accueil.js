@@ -1,4 +1,5 @@
 // Vitrine, l'accueil : le mur d'affiches (ordinateur) ou une affiche par écran (téléphone). Le groupe a le même contenu des deux côtés.
+import { origine } from '../commun/origine.js';
 import { f, suite } from '../commun/donnees.js';
 import { $, CRAIE, N, NOIR, RESERVE, T, adresse, bord, borne, cadre, calme, derniere, encre, etat, fraicheur, h, haut, heure, icone, image, largeur, largeurTexte, lignes, periodes, pluriel, roule, somme, sommeil, surs, teinte, tendance } from './base.js';
 import { pile, silhouette } from './dessins.js';
@@ -11,7 +12,7 @@ function groupe(tel) {
   const e = h('section.groupe' + (m.ouvert ? '' : '.ferme'), { 'aria-label': 'Le groupe' },
     h('.marque', {}, image('../img/groupe.png', null, { width: 40, height: 40 }), h('h1', { texte: m.groupe?.nom || 'Che-wing Industries' }), tel && boutonChercher()),
     !tel && h('nav.liens-haut', { 'aria-label': 'Pages' }, h('a', { href: adresse('journal'), texte: 'Journal' }), h('a', { href: adresse('comparer'), texte: 'Comparer' }), h('span', {}, boutonChercher(), h('kbd', { texte: '/' }))),
-    h('.tete', {}, nb, dit), h('.vagues', {}, h('.barre', {}, h('h2', { texte: 'Qui jouait' }), periodes(() => courbe.maj(true))), dessin), argent(), bouge(tel ? 2 : 3),
+    h('.tete', {}, nb, dit), h('.vagues', {}, h('.barre', {}, h('h2', { texte: 'Qui jouait' }), periodes(() => courbe.maj(true))), dessin), argent(), bouge(tel ? 2 : 3), !tel && m.ouvert && origine(m, null, { lien: (g) => adresse('jeu=' + g.id), sansJours: true }),
     !tel && h('footer.pied', {}, releve, h('a', { href: '../' + suite(), texte: 'Changer de design' })));
   function taille() { const L = tel ? innerWidth - 80 : e.clientWidth - 52, l = largeur(N(t.enligne)), F = Math.min(L / Math.max(l - 0.05, 0.8), innerHeight * (tel ? (innerHeight < 650 ? 0.21 : innerHeight < 760 ? 0.24 : 0.27) : 0.34)); nb.style.fontSize = F + 'px'; nb.style.marginLeft = bord(N(t.enligne)) * F + 'px'; }
   return { e, taille, releve, maj() { taille(); roule(nb, t.enligne); lignes(dit, `${pluriel(t.enligne, 'joueur', 'joueurs')} en ligne ${fraicheur()}`, t.delta != null && `${f.delta(t.delta)} par rapport à hier, même heure (${N(t.hier)})`); courbe.maj(); releve.textContent = `Relevé de ${heure(m.maj)}`; } };
@@ -66,7 +67,7 @@ export function mur(accueil) {
 
 // ---------- téléphone : une affiche par écran, et la table des matières dont la hauteur dit qui a du monde
 export function fil(accueil) {
-  const m = etat.m, G = groupe(true), defile = h('.fil', { tabindex: -1 }, G.e), table = h('nav.table', { 'aria-label': 'Aller à un jeu' }), A = new Map(); accueil.replaceChildren(defile, table);
+  const m = etat.m, G = groupe(true), defile = h('.fil', { tabindex: -1 }, G.e, m.ouvert && ((o) => o && h('.or-ecran', {}, o))(origine(m, null, { lien: (g) => adresse('jeu=' + g.id) }))), table = h('nav.table', { 'aria-label': 'Aller à un jeu' }), A = new Map(); accueil.replaceChildren(defile, table);
   const va = (e) => { const d = Math.abs(e.offsetTop - defile.scrollTop) / innerHeight; defile.scrollTo({ top: e.offsetTop, behavior: d > 1.5 || calme.matches ? 'instant' : 'smooth' }); };
   const t0 = h('button.tranche', { type: 'button', 'aria-label': 'Le groupe', '--c': NOIR, '--e': CRAIE, onclick: () => va(G.e) }, h('.t-img', {}, image('../img/groupe.png', null, { style: 'width:100%;height:100%;object-fit:cover' }))); table.append(t0);
   for (const g of m.jeux) { const o = { g, nb: h('b.nb', { texte: '–' }), dit: h('p.dit'), sil: h('.sil'), tnb: h('b.nb') }; o.e = h('a.affiche', { ...teinte(g), href: adresse('jeu=' + g.id), 'data-id': g.id }, h('.a-img', {}, icone(g)), h('.a-aplat', {}, h('i.trame'), h('h2.titre', { texte: g.nom }), o.nb, o.dit, o.sil, h('p.suite', { texte: 'Tous ses chiffres' }))); o.t = h('button.tranche', { type: 'button', ...teinte(g), onclick: () => va(o.e) }, h('.t-img', {}, icone(g)), o.tnb); A.set(g.id, o); }
@@ -79,7 +80,7 @@ export function fil(accueil) {
       const o = A.get(g.id), dort = !g.enligne, n = N(g.enligne), F = Math.min((innerWidth - 80) / Math.max(0.8, largeur(n) - 0.05), innerHeight * 0.27) * (dort ? 0.6 : 1); o.e.classList.toggle('dort', dort); o.t.classList.toggle('dort', dort); o.t.style.flexGrow = seul ? 1 : g.enligne; o.tnb.hidden = dort; o.tnb.textContent = n; o.t.setAttribute('aria-label', `${g.nom}, ${dort ? 'personne' : n + ' en ligne'}`);
       o.nb.style.setProperty('--f', F + 'px'); o.nb.style.marginLeft = bord(n) * F + 'px'; roule(o.nb, g.enligne); lignes(o.dit, dort ? `Personne ${fraicheur()}` : `${pluriel(g.enligne, 'joueur', 'joueurs')} en ligne ${fraicheur()}`, dort ? sommeil(g) : tendance(g), derniere(g, true)); o.sil.hidden = dort && !m.courbe(g, 1).some((p) => p[1] > 0); if (!o.sil.hidden) silhouette(o.sil, g, innerWidth - 80, borne(44, innerHeight * 0.1, 96)); }
     // si le classement change, on ne range que lorsque personne n'est en train de faire défiler
-    if (defile.scrollTop < 10 && m.jeux.some((g, i) => +defile.children[i + 1]?.dataset.id !== g.id)) ordre(); }
+    if (defile.scrollTop < 10 && m.jeux.some((g, i) => +defile.querySelectorAll('.affiche')[i]?.dataset.id !== g.id)) ordre(); }
   let w0 = 0; const RO = new ResizeObserver(() => { const w = innerWidth + 'x' + innerHeight; if (w !== w0) { w0 = w; maj(); } }); maj(); RO.observe(defile);
   return { maj, garde: () => defile.scrollTop, rends: (y) => { defile.scrollTo({ top: y, behavior: 'instant' }); }, fin: () => { IO.disconnect(); RO.disconnect(); }, reperes(id) { const o = A.get(id); return o && { image: $('.a-img', o.e), aplat: $('.a-aplat', o.e), nb: o.nb }; } };
 }

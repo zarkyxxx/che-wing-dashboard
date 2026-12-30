@@ -1,4 +1,5 @@
 // La page d'un jeu : on est entré dans sa bulle.
+import { origine } from '../commun/origine.js';
 import { f, suite } from '../commun/donnees.js';
 import { compte } from '../commun/graph.js';
 import { dessine } from './creature.js';
@@ -31,7 +32,7 @@ export function fiche(id, hote0) {
     if (somme(Jr) > 0) apres.push(() => gomme(hj, { type: 'dragees', points: Jr, pas: J, nom: 'Joueurs par jour', unite: 'joueurs', hauteur: etat.grand ? 230 : 190, evenements: rep(28), dents: false }));
     const pj = P.payeurs.length ? fin(P.payeurs) : null; S.push(h('section.s-robux', h('h2', 'Robux gagnés'), robux(mois(P.robux), r.robuxAuj, 28, rep(28)), pj && somme(P.robux) > 0 ? h('div.faits', chiffre(f.n(pj[1]), `${pj[1] > 1 ? 'personnes ont' : 'personne a'} acheté ${f.quel(pj[0])}`, 'payeurs')) : null));
     S.push(h('section.s-restent', h('h2', `Est-ce qu’ils restent${NB}?`), h('div.faits', chiffre(f.min(r.temps), 'de jeu par joueur' + (P.temps.length ? ' ' + f.quel(fin(P.temps)[0]) : ''), 'temps'), P.partie.length ? chiffre(f.min(fin(P.partie)[1]), 'par connexion', 'partie') : null), h('div.retours', revient(r.retour1, 'reviennent le lendemain', 'retour1'), revient(r.retour7, 'reviennent une semaine après', 'retour7'))));
-    if (P.sources.length) { const mx = P.sources[0].part; S.push(h('section.s-sources', h('h2', 'D’où ils viennent'), h('ul.sources', P.sources.slice(0, 6).map((x) => h('li', h('span', x.nom), h('b', x.part < 0.005 ? '<' + NB + '1' + NB + '%' : f.pct(x.part)), h('span.piste', h('i', { style: `transform:scaleX(${Math.max(0.012, x.part / mx).toFixed(4)})` }))))), h('div', quoi('sur les 7 derniers jours', 'sources')))); }
+    const o = origine(m, g); if (o) { o.classList.add('s-origine', 'large'); S.push(o); }
   } else S.push(h('section.large', phraseCoffre('Les Robux, le temps de jeu et les notes sont réservés')));
   S.push(h(P && r.pub7.depense > 0 ? 'section.s-avis' : 'section.s-avis.large', h('h2', 'Ce qu’ils en pensent'), h('div.faits', chiffre(f.pct(g.aime), 'de pouces levés', 'aime', g.plus + g.moins ? `${f.n(g.plus)} pour, ${f.n(g.moins)} contre` : 'aucun vote'), chiffre(f.court(g.favoris), 'favoris', 'favoris'), chiffre(f.court(g.visites), 'visites', 'visites'))));
   if (P && r.pub7.depense > 0) S.push(h('section.s-pub', h('h2', 'La pub, sur 7 jours'), h('div.faits', chiffre(f.dollar(r.pub7.depense), 'dépensés', 'pubDepense'), chiffre(f.court(r.pub7.clics), 'clics', 'pubClics'), chiffre(f.court(r.pub7.vues), 'affichages', 'pubVues'))));
