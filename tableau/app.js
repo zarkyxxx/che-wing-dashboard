@@ -1,6 +1,7 @@
 // « Classement » : les jeux du groupe comme un championnat, dans une seule table en direct.
 // Deux règles tiennent tout le design : le jaune ne veut dire qu'une chose (en ce moment même),
 // et le filet sous chaque ligne est aussi une mesure (la barre proportionnelle de la colonne triée).
+import { banque } from '../commun/banque.js';
 import { origine } from '../commun/origine.js';
 import { charge, f, suite, cle } from '../commun/donnees.js';
 import { graph } from '../commun/graph.js';
@@ -124,7 +125,7 @@ function courbes(neuf) {
 
 // ---------- Robux du groupe : les barres foncées sont les 7 jours du total
 function robux() {
-  const o = m.ouvert && origine(m, null, { lien: (g) => adresse({ jeu: g.id }) }); $('origine').hidden = !o; if (o) $('origine').replaceChildren(o);
+  const o = m.ouvert && origine(m, null, { lien: (g) => adresse({ jeu: g.id }) }); const b = banque(m); $('origine').hidden = !o && !b; $('origine').replaceChildren(...[b, o].filter(Boolean));
   const s = $('robux'); s.replaceChildren(); if (!m.ouvert) { s.append(h('p', { class: 'reserve' }, ctx.reserve())); return; }
   const t = m.total, auj = m.jeux.some((g) => g.prive?.robuxHeures.some((p) => p[0] >= new Date().setHours(0, 0, 0, 0))), q = t.robux.length ? f.quel(t.robux[t.robux.length - 1][0]) : null, hote = h('div', { class: 'g-robux' });
   s.append(h('div', { class: 'ligne-titre' }, h('h2', {}, aide('Robux gagnés', MOTS.robux, s))), h('p', { class: 'grand' }, f.n(t.robux7), h('small', {}, ' en 7 jours')), h('p', { class: 'contre' }, q ? `${f.n(t.robuxHier)} ${q}` : '', auj ? `, ${f.n(t.robuxAuj)} aujourd’hui` : ''), hote);

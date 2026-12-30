@@ -1,4 +1,5 @@
 // Design « Bulle » : la créature du groupe gonfle une bulle dont la surface suit les joueurs en direct.
+import { banque } from '../commun/banque.js';
 import { origine } from '../commun/origine.js';
 import { charge, f, suite } from '../commun/donnees.js';
 import { compte } from '../commun/graph.js';
@@ -32,6 +33,7 @@ function accueil() {
     h('section.s-jeux', m.mauvaiseCle && phraseCoffre(), h('h2', 'Qui joue à quoi'), h('div', { id: 'liste' })),
     h('section.s-bouge', h('h2', 'Ce qui a bougé'), bouge()),
     h('section.s-courbe', h('div.titre', h('h2', 'Tout le groupe'), choix(DUREES, duree, (v) => { duree = v; courbeG.maj(ptsG(), optG()); }, 'Durée de la courbe')), hote),
+    enveloppe(banque(m)),
     m.ouvert && enveloppe(origine(m, null, { lien: (g) => adresse('jeu', g.id) })),
     h('section.s-robux', h('h2', 'Robux gagnés'), m.ouvert ? robux(m.total.robux, m.total.robuxAuj) : phraseCoffre()),
     h('section.s-maj', h('h2', 'Dernières mises à jour'), dernieres()),

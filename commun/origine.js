@@ -3,7 +3,7 @@
 import { f } from './donnees.js';
 const NB = '\u00a0', pct = (v) => (v > 0 && v < 0.01 ? 'moins de 1' : v > 0.99 && v < 1 ? 'plus de 99' : Math.round(v * 100)) + NB + '%';
 const DIT = { 'Accueil Roblox': 'Roblox montre le jeu tout seul', Amis: 'en rejoignant un ami', 'Reviennent jouer': 'connaissaient déjà le jeu', Recherche: 'ont cherché le jeu', Pub: 'ont cliqué sur une pub payée', 'Autres jeux': 'envoyés par un autre jeu', Classements: 'depuis les classements', 'Sélections Roblox': 'mis en avant par Roblox', Autre: 'Roblox ne précise pas' };
-const h = (sel, a, ...k) => { const [t, ...c] = sel.split('.'), e = document.createElement(t); if (c.length) e.className = c.join(' '); for (const [x, v] of Object.entries(a || {})) if (v != null) x === 'style' ? (e.style.cssText = v) : e.setAttribute(x, v); e.append(...k.flat().filter((x) => x != null && x !== false)); return e; };
+export const h = (sel, a, ...k) => { const [t, ...c] = sel.split('.'), e = document.createElement(t); if (c.length) e.className = c.join(' '); for (const [x, v] of Object.entries(a || {})) if (v != null) x === 'style' ? (e.style.cssText = v) : e.setAttribute(x, v); e.append(...k.flat().filter((x) => x != null && x !== false)); return e; };
 const partage = (o) => h('div.or-barre', { 'aria-hidden': 'true' }, o.orga ? h('i.or-o', { style: `flex-grow:${o.orga}` }) : null, o.pub ? h('i.or-p', { style: `flex-grow:${o.pub}` }) : null);
 
 function jours(o) { // une colonne par jour : organique en bas, pub au-dessus ; la ligne du dessous lit le jour touché

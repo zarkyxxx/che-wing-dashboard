@@ -287,3 +287,4 @@ path.s0 { stroke: var(--s0); } path.s1 { stroke: var(--s1); } path.s2 { stroke: 
 
 /* (30/12) d'où viennent les joueurs */
 .origine { --or-orga: var(--encre); --or-pub: var(--s1); --or-doux: var(--gris); --or-ligne: var(--filet); } .or-page { padding: 34px var(--m) 0; background: var(--fond); position: relative; z-index: 1; } .or-page h2 { font-size: 18px; } .origine .or-barre i, .origine .or-piste i, .origine .or-j i:first-child { border-radius: 0; }
+.or-page { display: grid; gap: 34px; } .or-page[hidden] { display: none; } @media (min-width: 1100px) { .or-page { grid-template-columns: minmax(320px, 1fr) 2.4fr; gap: 56px; } }

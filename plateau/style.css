@@ -158,3 +158,4 @@ b,strong{font-weight:750}ul{list-style:none;padding:0}img{display:block;max-widt
 /* (30/12) d'où viennent les joueurs */
 .d-ou{--or-orga:#C98E12;--or-pub:var(--ligne);--or-doux:var(--doux);--or-ligne:var(--trait);--or-graisse:900}.d-ou.brique{margin:30px var(--marge) 0}.d-ou .or-barre i,.d-ou .or-piste i{border-radius:2px}.d-ou .or-jeux img{border-radius:4px}
 @media (min-width:1180px){#accueil{grid-template-rows:auto auto auto auto 1fr auto auto auto}#accueil>.d-ou{grid-area:6/1/7/-1;margin:34px 0 0}#accueil>.groupe{grid-row:7/8}#accueil>.recent{grid-row:7}#accueil>.bas{grid-row:8/9}}
+@media (min-width:1180px){#accueil>.d-ou.banque{grid-area:6/1/7/2}#accueil>.d-ou:not(.banque){grid-column:2/-1}}

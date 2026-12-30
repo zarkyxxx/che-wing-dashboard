@@ -11,3 +11,8 @@
 .or-jeux a{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:4px 12px;align-items:center;text-decoration:none;color:inherit;min-height:52px}.or-jeux img{width:40px;height:40px;border-radius:10px;object-fit:cover}.or-jeux .or-barre{grid-column:2/-1;height:8px;margin:0}.or-jeux .or-v{display:grid;line-height:1.15}
 .or-jours h3{font:600 16px/1.3 inherit;font-size:16px}.or-cols{display:flex;gap:4px;height:120px;margin-top:12px;border-bottom:1px solid var(--or-ligne)}.or-j{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;padding:0;border:0;background:none;cursor:pointer;opacity:.62;border-radius:3px 3px 0 0}.or-j[aria-pressed=true],.or-j:hover{opacity:1}.or-j:focus-visible{outline:2px solid currentColor;outline-offset:2px}.or-j i{min-height:2px}.or-j i:first-child{border-radius:3px 3px 0 0}
 .or-lu{font-size:15px;line-height:1.4;margin-top:9px!important;min-height:2.8em}
+
+/* (30/12) la banque du groupe */
+.banque .or-duo b{font-size:clamp(32px,11cqi,52px)}.banque .or-b b{font-size:clamp(26px,8.6cqi,40px)!important}.ba-e{font-size:19px;font-weight:700;margin-top:6px;font-variant-numeric:tabular-nums}
+.ba-tout{font-size:17px;line-height:1.45;margin-top:16px!important}.ba-tout b{font-weight:700;white-space:nowrap}.ba-seuil{margin-top:18px;padding-top:16px;border-top:1px solid var(--or-ligne)}.ba-seuil p:first-child{font-size:16px;line-height:1.35}
+.ba-jauge{height:10px;margin-top:9px;background:var(--or-ligne);border-radius:3px;overflow:hidden}.ba-jauge i{height:100%;background:var(--or-orga)}.ba-bornes{display:flex;justify-content:space-between;font-size:14px;margin-top:5px!important;color:var(--or-doux);font-variant-numeric:tabular-nums}

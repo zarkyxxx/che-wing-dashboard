@@ -1,4 +1,5 @@
 // Vitrine, l'accueil : le mur d'affiches (ordinateur) ou une affiche par écran (téléphone). Le groupe a le même contenu des deux côtés.
+import { banque } from '../commun/banque.js';
 import { origine } from '../commun/origine.js';
 import { f, suite } from '../commun/donnees.js';
 import { $, CRAIE, N, NOIR, RESERVE, T, adresse, bord, borne, cadre, calme, derniere, encre, etat, fraicheur, h, haut, heure, icone, image, largeur, largeurTexte, lignes, periodes, pluriel, roule, somme, sommeil, surs, teinte, tendance } from './base.js';
@@ -12,7 +13,7 @@ function groupe(tel) {
   const e = h('section.groupe' + (m.ouvert ? '' : '.ferme'), { 'aria-label': 'Le groupe' },
     h('.marque', {}, image('../img/groupe.png', null, { width: 40, height: 40 }), h('h1', { texte: m.groupe?.nom || 'Che-wing Industries' }), tel && boutonChercher()),
     !tel && h('nav.liens-haut', { 'aria-label': 'Pages' }, h('a', { href: adresse('journal'), texte: 'Journal' }), h('a', { href: adresse('comparer'), texte: 'Comparer' }), h('span', {}, boutonChercher(), h('kbd', { texte: '/' }))),
-    h('.tete', {}, nb, dit), h('.vagues', {}, h('.barre', {}, h('h2', { texte: 'Qui jouait' }), periodes(() => courbe.maj(true))), dessin), argent(), bouge(tel ? 2 : 3), !tel && m.ouvert && origine(m, null, { lien: (g) => adresse('jeu=' + g.id), sansJours: true }),
+    h('.tete', {}, nb, dit), h('.vagues', {}, h('.barre', {}, h('h2', { texte: 'Qui jouait' }), periodes(() => courbe.maj(true))), dessin), argent(), bouge(tel ? 2 : 3), !tel && banque(m), !tel && m.ouvert && origine(m, null, { lien: (g) => adresse('jeu=' + g.id), sansJours: true }),
     !tel && h('footer.pied', {}, releve, h('a', { href: '../' + suite(), texte: 'Changer de design' })));
   function taille() { const L = tel ? innerWidth - 80 : e.clientWidth - 52, l = largeur(N(t.enligne)), F = Math.min(L / Math.max(l - 0.05, 0.8), innerHeight * (tel ? (innerHeight < 650 ? 0.21 : innerHeight < 760 ? 0.24 : 0.27) : 0.34)); nb.style.fontSize = F + 'px'; nb.style.marginLeft = bord(N(t.enligne)) * F + 'px'; }
   return { e, taille, releve, maj() { taille(); roule(nb, t.enligne); lignes(dit, `${pluriel(t.enligne, 'joueur', 'joueurs')} en ligne ${fraicheur()}`, t.delta != null && `${f.delta(t.delta)} par rapport à hier, même heure (${N(t.hier)})`); courbe.maj(); releve.textContent = `Relevé de ${heure(m.maj)}`; } };
@@ -67,7 +68,7 @@ export function mur(accueil) {
 
 // ---------- téléphone : une affiche par écran, et la table des matières dont la hauteur dit qui a du monde
 export function fil(accueil) {
-  const m = etat.m, G = groupe(true), defile = h('.fil', { tabindex: -1 }, G.e, m.ouvert && ((o) => o && h('.or-ecran', {}, o))(origine(m, null, { lien: (g) => adresse('jeu=' + g.id) }))), table = h('nav.table', { 'aria-label': 'Aller à un jeu' }), A = new Map(); accueil.replaceChildren(defile, table);
+  const m = etat.m, G = groupe(true), defile = h('.fil', { tabindex: -1 }, G.e, m.banque && h('.or-ecran', {}, banque(m)), m.ouvert && ((o) => o && h('.or-ecran', {}, o))(origine(m, null, { lien: (g) => adresse('jeu=' + g.id) }))), table = h('nav.table', { 'aria-label': 'Aller à un jeu' }), A = new Map(); accueil.replaceChildren(defile, table);
   const va = (e) => { const d = Math.abs(e.offsetTop - defile.scrollTop) / innerHeight; defile.scrollTo({ top: e.offsetTop, behavior: d > 1.5 || calme.matches ? 'instant' : 'smooth' }); };
   const t0 = h('button.tranche', { type: 'button', 'aria-label': 'Le groupe', '--c': NOIR, '--e': CRAIE, onclick: () => va(G.e) }, h('.t-img', {}, image('../img/groupe.png', null, { style: 'width:100%;height:100%;object-fit:cover' }))); table.append(t0);
   for (const g of m.jeux) { const o = { g, nb: h('b.nb', { texte: '–' }), dit: h('p.dit'), sil: h('.sil'), tnb: h('b.nb') }; o.e = h('a.affiche', { ...teinte(g), href: adresse('jeu=' + g.id), 'data-id': g.id }, h('.a-img', {}, icone(g)), h('.a-aplat', {}, h('i.trame'), h('h2.titre', { texte: g.nom }), o.nb, o.dit, o.sil, h('p.suite', { texte: 'Tous ses chiffres' }))); o.t = h('button.tranche', { type: 'button', ...teinte(g), onclick: () => va(o.e) }, h('.t-img', {}, icone(g)), o.tnb); A.set(g.id, o); }
