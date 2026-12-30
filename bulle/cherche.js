@@ -2,7 +2,7 @@
 import { f } from '../commun/donnees.js';
 import { h, boule, etat, adresse, simple, signe, maj, typo } from './outils.js';
 let boite = null, champ, liste, ix = 0, avant = null;
-const ECRANS = [['Accueil', ''], ['Journal des mises à jour', 'journal'], ['Comparer des jeux', 'comparer']];
+const ECRANS = [['Accueil', ''], ['Argent : la banque, les ventes, les acheteurs', 'argent'], ['Journal des mises à jour', 'journal'], ['Comparer des jeux', 'comparer']];
 function construis() {
   champ = h('input', { type: 'search', placeholder: 'Un jeu, une version, un mot…', 'aria-label': 'Chercher', autocomplete: 'off', role: 'combobox', 'aria-expanded': 'true', 'aria-controls': 'trouve', enterkeyhint: 'go' }); liste = h('ul', { id: 'trouve', role: 'listbox' });
   boite = h('dialog.cherche', { 'aria-label': 'Recherche rapide' }, h('div.dans', h('div.ligne', h('label.champ', signe('loupe'), champ), h('button.fermer', { type: 'button', onclick: () => boite.close() }, 'Fermer')), liste)); document.body.append(boite);

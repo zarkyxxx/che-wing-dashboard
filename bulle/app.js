@@ -34,13 +34,13 @@ function accueil() {
     h('section.s-jeux', m.mauvaiseCle && phraseCoffre(), h('h2', 'Qui joue à quoi'), h('div', { id: 'liste' })),
     h('section.s-bouge', h('h2', 'Ce qui a bougé'), bouge()),
     h('section.s-courbe', h('div.titre', h('h2', 'Tout le groupe'), choix(DUREES, duree, (v) => { duree = v; courbeG.maj(ptsG(), optG()); }, 'Durée de la courbe')), hote),
-    enveloppe(banque(m)),
-    h('section.s-robux', h('h2', 'Robux gagnés'), m.ouvert ? robux(m.total.robux, m.total.robuxAuj) : phraseCoffre()),
-    ventes(null) || '',
+    h('section.s-robux', h('h2', 'Robux gagnés'), m.ouvert ? robux(m.total.robux, m.total.robuxAuj) : phraseCoffre(), m.ouvert && lien('a.bouton', 'argent', null, 'La banque et les ventes')),
     m.ouvert && enveloppe(origine(m, null, { lien: (g) => adresse('jeu', g.id) })),
     h('section.s-maj', h('h2', 'Dernières mises à jour'), dernieres()),
     h('footer.pied', h('p.devise2', { lang: 'en' }, 'We chew gum and create worlds.'), h('p.releve')));
   liste(); courbeG = gomme(hote, { points: ptsG(), nom: 'Joueurs en ligne, tout le groupe', unite: 'joueurs', hauteur: etat.grand ? 300 : 230, ...optG() }); }
+// ---------- l'argent (30/12, « c'est où la banque, je trouve pas » : elle était 2 écrans et demi plus bas sur l'accueil)
+function ecranArgent(hote) { hote.replaceChildren(...[h('h1.titre-page', 'Argent'), m.ouvert ? null : phraseCoffre('La banque et les ventes sont réservées'), enveloppe(banque(m)), m.ouvert && h('section.s-robux', h('h2', 'Robux gagnés'), robux(m.total.robux, m.total.robuxAuj)), ventes(null)].filter(Boolean)); }
 const pied = () => h('footer.pied', h('p.releve'));
 function direct() { // seuls les textes et la taille des bulles changent : la page ne saute jamais
   const t = m.total, c = compare(t.enligne, t.hier), r = t.record; $('etat').textContent = m.vivant() ? 'en direct' : 'relevé ' + f.ilya(m.maj); scene.montre(t.enligne, r.v, f.n(t.enligne), r.v == null ? '' : t.enligne >= r.v ? (m.ouvert ? 'record du groupe battu' : 'au plus haut depuis les relevés') : `${m.ouvert ? 'record' : 'plus haut relevé'}${NB}: ${f.n(r.v)} joueurs, ${f.jourCourt(r.t)}`); for (const e of document.querySelectorAll('#scene .nb .v')) compte(e, t.enligne);
@@ -54,16 +54,16 @@ function vif() { direct(); if (page) page.maj(); else if (ecran === 'accueil') {
 const geo = (e) => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, d: r.width }; };
 function voile(de, a, img, ms, envers) { const v = h('div.passage', img && h('img', { src: img, alt: '' })), petit = { transform: `translate(${de.x - a.x}px,${de.y - a.y}px) scale(${de.d / a.d})` }, plein = { transform: 'none' }; Object.assign(v.style, { width: a.d + 'px', height: a.d + 'px', left: a.x - a.d / 2 + 'px', top: a.y - a.d / 2 + 'px' }); document.body.append(v); v.firstChild?.animate(envers ? [{ opacity: 0 }, { opacity: 0, offset: 0.45 }, { opacity: 1 }] : [{ opacity: 1 }, { opacity: 0, offset: 0.4 }, { opacity: 0 }], { duration: ms, fill: 'both' }); return v.animate(envers ? [plein, petit] : [petit, plein], { duration: ms, easing: envers ? 'cubic-bezier(.5,0,.2,1)' : 'cubic-bezier(.55,0,.15,1)', fill: 'both' }).finished.then(() => v); }
 const entre = (e, d = 0) => { if (e && !calme.matches) e.animate([{ opacity: 0, transform: 'translateY(22px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: d, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }); };
-const TITRES = { accueil: 'Che-wing Industries', journal: 'Journal · Che-wing Industries', comparer: 'Comparer · Che-wing Industries' };
+const TITRES = { accueil: 'Che-wing Industries', argent: 'Argent · Che-wing Industries', journal: 'Journal · Che-wing Industries', comparer: 'Comparer · Che-wing Industries' };
 etat.va = (href, rond) => { const img = rond?.querySelector('img')?.src, de = rond && { ...geo(rond), img }; hauteurs[cleEcran()] = scrollY; if (href === location.hash) return; if (!lis0(href).length && history.state?.dela && page) { history.back(); return; } history.pushState({ dela: ecran === 'accueil' && !page }, '', href); route(de); };
 const lis0 = (href) => Object.keys(Object.fromEntries(href.slice(1).split('&').filter((x) => x && !x.startsWith('cle=')).map((x) => [x, 1]))), cleEcran = () => (page ? 'jeu' + page.id : ecran);
 async function route(de, garde) {
-  const r = lis(), g = r.jeu && m.jeu(r.jeu), but = g ? 'jeu' : 'journal' in r ? 'journal' : 'comparer' in r ? 'comparer' : 'accueil', R = document.documentElement;
+  const r = lis(), g = r.jeu && m.jeu(r.jeu), but = g ? 'jeu' : 'argent' in r ? 'argent' : 'journal' in r ? 'journal' : 'comparer' in r ? 'comparer' : 'accueil', R = document.documentElement;
   if (g && page?.id === String(g.id) && !garde) return; const avant = page, venait = ecran; R.dataset.ecran = but; document.title = g ? g.nom + ' · Che-wing Industries' : TITRES[but]; document.querySelector('meta[name=theme-color]').setAttribute('content', '#1C0017'); for (const a of document.querySelectorAll('[data-vers]')) a.toggleAttribute('aria-current', a.dataset.vers === but); for (const a of document.querySelectorAll('[data-vers][aria-current]')) a.setAttribute('aria-current', 'page');
   if (g) { $('commun').hidden = true; $('jeu').hidden = false; comparaison = null; page = fiche(g.id, $('jeu')); scrollTo(0, 0);
     if (de && !calme.matches) { const p = page; p.tete.classList.add('attend'); entre($('jeu').querySelector('.feuille'), 160); const v = await voile(de, geo(p.disque), de.img, 460); p.tete.classList.remove('attend'); v.remove(); } return; }
-  const d = avant && geo(avant.disque); page = null; $('jeu').hidden = true; $('jeu').replaceChildren(); $('commun').hidden = false; ecran = but; comparaison = null; for (const k of ['accueil', 'journal', 'comparer']) $('p-' + k).hidden = k !== but;
-  if (but === 'journal') { ecranJournal($('ecran-journal'), r.journal); $('bandeau').firstChild.textContent = 'Journal'; } else if (but === 'comparer') { comparaison = ecranComparer($('ecran-comparer'), r.comparer.split(',')); $('bandeau').firstChild.textContent = 'Comparer'; } else { liste(); if (duree < 28) courbeG?.maj(ptsG()); }
+  const d = avant && geo(avant.disque); page = null; $('jeu').hidden = true; $('jeu').replaceChildren(); $('commun').hidden = false; ecran = but; comparaison = null; for (const k of ['accueil', 'argent', 'journal', 'comparer']) $('p-' + k).hidden = k !== but;
+  if (but === 'argent') { ecranArgent($('ecran-argent')); $('bandeau').firstChild.textContent = 'Argent'; } else if (but === 'journal') { ecranJournal($('ecran-journal'), r.journal); $('bandeau').firstChild.textContent = 'Journal'; } else if (but === 'comparer') { comparaison = ecranComparer($('ecran-comparer'), r.comparer.split(',')); $('bandeau').firstChild.textContent = 'Comparer'; } else { liste(); if (duree < 28) courbeG?.maj(ptsG()); }
   direct(); scrollTo(0, garde ? garde.y : but === 'accueil' ? hauteurs.accueil || 0 : 0); if (venait && venait !== but && !avant) entre($('p-' + but)); scene.mesure(); scene.lance();
   const L = avant && but === 'accueil' && lignes.get(+avant.id), c = L?.b.querySelector('.rond'); if (c) { const q = geo(c); if (!calme.matches && q.y > -q.d && q.y < innerHeight + q.d) { L.b.style.opacity = 0; const v = await voile(q, d, c.querySelector('img').src, 380, true); L.b.style.opacity = ''; v.remove(); } L.a.focus({ preventScroll: true }); } }
 
@@ -73,6 +73,6 @@ for (const b of document.querySelectorAll('[data-cherche]')) b.addEventListener(
 async function demarre() {
   try { m = etat.m = await charge(); } catch (e) { scene.panne(); $('dit').replaceChildren(h('strong', 'Raté'), ' ', h('span', 'les chiffres ne sont pas arrivés. Vérifie ta connexion.'), h('button.encore', { type: 'button', onclick: () => { scene.recharge(); $('dit').replaceChildren(h('strong', 'Une seconde'), ' ', h('span', 'on gonfle les chiffres…')); demarre(); } }, 'Réessayer')); return; }
   for (const a of document.querySelectorAll('[data-vers]')) { a.href = adresse(a.dataset.vers === 'accueil' ? '' : a.dataset.vers); a.addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); if (a.dataset.vers === ecran && !page) scrollTo({ top: 0, behavior: calme.matches ? 'auto' : 'smooth' }); else etat.va(a.getAttribute('href')); }); }
-  accueil(); for (const k of ['journal', 'comparer']) $('p-' + k).append(pied()); document.documentElement.classList.add('charge'); await route(); m.sur('direct', vif); m.demarre(); addEventListener('popstate', () => route());
+  accueil(); for (const k of ['argent', 'journal', 'comparer']) $('p-' + k).append(pied()); document.documentElement.classList.add('charge'); await route(); m.sur('direct', vif); m.demarre(); addEventListener('popstate', () => route());
   let w = innerWidth, t; addEventListener('resize', () => { if (innerWidth === w) return; w = innerWidth; clearTimeout(t); t = setTimeout(() => { etat.grand = large.matches; accueil(); route(null, { y: scrollY }); }, 180); }); }
 demarre();
