@@ -2,6 +2,10 @@
 name: Chiffres privés
 on:
   workflow_dispatch:
+    inputs:
+      force: # (31/12) relire tout de suite, sans attendre l'heure
+        required: false
+        default: ''
 permissions:
   contents: write
 concurrency:
@@ -16,6 +20,7 @@ jobs:
       - name: Lire chez Roblox et enregistrer
         env:
           ROBLOX_CLE: ${{ secrets.ROBLOX_CLE }}
+          FORCE: ${{ inputs.force }}
         run: |
           git config --global user.name 'releve'
           git config --global user.email 'actions@users.noreply.github.com'

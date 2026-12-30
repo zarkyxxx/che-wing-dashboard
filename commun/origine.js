@@ -12,9 +12,23 @@ function jours(o) { // une colonne par jour : organique en bas, pub au-dessus ; 
   S.forEach(([t, a, b], i) => { const c = h('button.or-j', { type: 'button', 'aria-label': `${f.jourCourt(t)} : ${f.n(a)} organiques, ${f.n(b)} par la pub` }, b ? h('i.or-p', { style: `height:${((b / max) * 100).toFixed(2)}%` }) : null, a ? h('i.or-o', { style: `height:${((a / max) * 100).toFixed(2)}%` }) : null); c.addEventListener('click', () => lis(i)); c.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') lis(i); }); c.addEventListener('focus', () => lis(i)); C.push(c); });
   lis(S.length - 1); return h('div.or-jours', {}, h('h3', {}, 'Jour par jour'), h('div.or-cols', { role: 'group', 'aria-label': 'Arrivées jour par jour' }, C), lu); }
 
+// (31/12, « pourquoi y'a pas écrit organique page d'accueil ») ce que l'accueil de Roblox montre tout seul, avec quelques heures de retard au lieu de deux jours
+const taux = (v) => (v == null ? '–' : (v * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + NB + '%'), H1 = 36e5, hh = (t) => new Date(t).getHours() + NB + 'h';
+export function accueil(m, g) {
+  const a = m.accueil?.(g); if (!a) return null; const b = h('div.or-accueil', {}, h('h3', {}, 'Sur l’accueil de Roblox', h('small', {}, 'gratuit, organique')));
+  if (!a.jour.vues) { b.append(h('p.or-note', {}, `Roblox ne montre pas encore ${g ? 'ce jeu' : 'vos jeux'} sur son accueil (vérifié jusqu’à ${hh(a.fin)}).`)); return b; }
+  const max = Math.max(...a.h.map((x) => x[1])), lu = h('p.or-lu', { 'aria-live': 'polite' }), C = [];
+  const lis = (i) => { const [t, v, p] = a.h[i]; C.forEach((c, k) => c.setAttribute('aria-pressed', String(k === i))); lu.replaceChildren(h('b', {}, `${hh(t)} à ${hh(t + H1)}`), v ? ` : montré ${f.n(v)} fois, ${f.n(p)} vraie${p > 1 ? 's' : ''} partie${p > 1 ? 's' : ''} (${taux(p / v)})` : ' : pas montré'); };
+  a.h.forEach(([t, v], i) => { const c = h('button.or-j', { type: 'button', 'aria-label': `${hh(t)} : montré ${f.n(v)} fois` }, h('i.or-o', { style: `height:${((v / max) * 100).toFixed(2)}%` })); c.addEventListener('click', () => lis(i)); c.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') lis(i); }); c.addEventListener('focus', () => lis(i)); C.push(c); });
+  lis(a.h.length - 1);
+  b.append(h('div.or-trois', {}, [[f.n(a.jour.vues), 'fois montré'], [f.n(a.jour.parties), 'vraies parties'], [taux(a.jour.taux), 'jouent ensuite']].map(([v, d]) => h('p', {}, h('b', {}, v), h('span', {}, d)))),
+    h('div.or-cols', { role: 'group', 'aria-label': 'Heure par heure' }, C), lu, h('p.or-note', {}, `Sur 24 heures, jusqu’à ${hh(a.fin)}. Roblox donne ces chiffres avec quelques heures de retard.`));
+  return b; }
+
 export function origine(m, g, { lien, titre, sansJours } = {}) {
   const o = m.origine(g); if (!o || !o.total) return null;
   const s = h('section.origine', {}, titre || h('h2', {}, 'D’où viennent les joueurs'));
+  const ac = accueil(m, g); if (ac) s.append(ac, h('h3.or-sous', {}, 'Toutes les arrivées'));
   s.append(h('div.or-duo', {}, h('p.or-a', {}, h('b', {}, pct(o.part)), h('span', {}, 'organique')), h('p.or-b', {}, h('b', {}, pct(1 - o.part)), h('span', {}, 'pub'))), partage(o),
     h('p.or-note', {}, `Sur ${o.jours} jour${o.jours > 1 ? 's' : ''}, jusqu’au ${f.jourCourt(o.fin).replace(/\.$/, '')}. Organique${NB}: venus sans pub payée. Roblox donne ces chiffres avec un ou deux jours de retard.${g && o.total < 20 ? ` Seulement ${f.n(o.total)} arrivée${o.total > 1 ? 's' : ''} : trop peu pour conclure.` : ''}`));
   const D = h('div.or-detail'); s.append(D); const mx = Math.max(...o.L.map((x) => x.part));
