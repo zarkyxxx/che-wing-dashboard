@@ -34,7 +34,9 @@ function historique(p) {
 }
 
 export const MESURES = [['DailyActiveUsers', 'D', 28], ['Visits', 'D', 28], ['AveragePlayTimeMinutesPerDAU', 'D', 28], ['AverageSessionLengthMinutes', 'D', 28], ['ForwardD1Retention', 'D', 28], ['ForwardD7Retention', 'D', 28], ['DailyRevenue', 'D', 28], ['PayingUsers', 'D', 28],
-  ['SponsoredAdsClicks', 'D', 28], ['SponsoredAdsImpressions', 'D', 28], ['SponsoredAdsSpendUsd', 'D', 28], ['PeakConcurrentPlayers', 'D', 27], ['PeakConcurrentPlayers', 'H', 7], ['ItemMonetizationRevenue', 'H', 7]];
+  ['SponsoredAdsClicks', 'D', 28], ['SponsoredAdsImpressions', 'D', 28], ['SponsoredAdsSpendUsd', 'D', 28], ['PeakConcurrentPlayers', 'D', 27], ['PeakConcurrentPlayers', 'H', 7], ['ItemMonetizationRevenue', 'H', 7],
+  // (31/12) l'accueil de Roblox : combien de fois il montre le jeu, combien jouent vraiment. Quelques heures de retard, contre 1 à 2 jours pour Sources
+  ['ThumbnailImpressions', 'H', 3], ['ThumbnailQualifiedPlays', 'H', 3], ['ThumbnailImpressions', 'D', 28], ['ThumbnailQualifiedPlays', 'D', 28]];
 async function prives(ids, cle) {
   const B = 'https://apis.roblox.com/analytics-query-api/', T = { 'x-api-key': cle, 'Content-Type': 'application/json' }, fin = new Date(Math.ceil(Date.now() / 36e5) * 36e5), z = (d) => d.toISOString().slice(0, 19) + 'Z'; let refus = 0, tour = 0;
   // (30/12) Roblox refuse au-delà de quelques dizaines de demandes par minute : une toutes les 2,2 s, et on réessaie (avant : 29 mesures sur 144 perdues)
@@ -49,7 +51,8 @@ async function prives(ids, cle) {
       const pas = g === 'H' ? 36e5 : 864e5, deb = g === 'H' ? new Date(fin - j * 864e5) : new Date(Math.floor(Date.now() / 864e5 - j) * 864e5), a = [];
       for (const p of (await demande(id, { metric: m, granularity: g === 'H' ? 'OneHour' : 'OneDay', startTime: z(deb), endTime: z(fin) }))[0]?.dataPoints || []) a[Math.round((Date.parse(p.time) - deb) / pas)] = Math.round(p.value * 1e4) / 1e4;
       x[m + g] = [deb.toISOString().slice(0, 13), Array.from(a, (v) => v ?? null)];
-    } catch (e) { x[m + (g || '')] = null; rates.push(id + ' ' + m + (g || '')); console.log('manque', id, m + (g || ''), e.message.slice(0, 60)); if (/^40[13]/.test(e.message)) refus++; } } }));
+    } catch (e) { x[m + (g || '')] = null; if (!/^Thumbnail/.test(m)) rates.push(id + ' ' + m + (g || '')); // l'accueil est un plus : son absence ne bloque pas le reste
+      console.log('manque', id, m + (g || ''), e.message.slice(0, 60)); if (/^40[13]/.test(e.message)) refus++; } } }));
   if (refus > ids.length * 8) throw new Error('clé Roblox refusée (droits ou jeux manquants)'); return { maj: new Date().toISOString(), jeux: o, manque: rates };
 }
 
