@@ -1,0 +1,24 @@
+# (30/12) Le relais : attend 10 minutes chez GitHub (délai de l'environnement « attente », aucune machine occupée pendant ce temps), demande un relevé, puis se reprogramme.
+# Pourquoi : GitHub saute presque tous les départs programmés de releve.yml (1 seul en 11 h). Si la chaîne casse, le prochain départ programmé la relance.
+name: Relais
+on:
+  workflow_dispatch:
+permissions:
+  actions: write
+concurrency:
+  group: relais
+  cancel-in-progress: false
+jobs:
+  relais:
+    runs-on: ubuntu-latest
+    environment: attente
+    timeout-minutes: 3
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Demander le relevé, puis le relais suivant
+        run: |
+          fait() { for i in 1 2 3 4 5; do gh workflow run "$1" --ref main && return 0; sleep $((i * 8)); done; return 1; }
+          fait releve.yml || echo "relevé pas demandé, le relais continue"
+          fait relance.yml

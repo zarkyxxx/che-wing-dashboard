@@ -1,4 +1,4 @@
-# Relève les chiffres toutes les 10 minutes environ (GitHub peut prendre du retard) et les range dans la branche « donnees ».
+# Relève les chiffres et les range dans la branche « donnees ». Demandé toutes les 10 minutes par relance.yml ; le départ programmé, que GitHub saute souvent, sert de secours.
 name: Relevé
 on:
   schedule:
@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: releve
   cancel-in-progress: false
@@ -34,3 +35,11 @@ jobs:
             cd "$GITHUB_WORKSPACE"; sleep 5
           done
           exit 1
+      - name: Relancer le relais s'il est arrêté
+        if: ${{ always() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          n=0; for e in waiting queued pending in_progress; do n=$((n + $(gh api "repos/$GH_REPO/actions/workflows/relance.yml/runs?status=$e&per_page=1" --jq .total_count))); done
+          echo "relais en route : $n"; if [ "$n" = 0 ]; then gh workflow run relance.yml --ref main; fi

@@ -10,7 +10,7 @@ Site : https://zarkyxxx.github.io/che-wing-dashboard/
 
 ## D'où viennent les chiffres
 - **En direct** : toutes les 15 secondes quand la page est regardée.
-- **Historique** : le robot GitHub (onglet Actions, « Relevé ») passe toutes les 10 minutes environ. GitHub peut prendre du retard.
+- **Historique** : le robot GitHub (onglet Actions, « Relevé ») passe toutes les 10 minutes environ, sans aucun PC allumé : « Relais » (`relance.yml`) le demande puis se reprogramme (délai réglé dans Settings > Environments > attente).
 - **Chiffres privés** : lus chez Roblox avec une clé en **lecture seule**, rangée dans les secrets du dépôt sous le nom `ROBLOX_CLE`.
 - « Robux » veut dire : gagnés par le groupe, part de Roblox enlevée. Les journées de Roblox vont de 1 h à 1 h du matin en France (2 h l'été), et une journée apparaît une fois finie.
 
