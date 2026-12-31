@@ -33,3 +33,7 @@ Ne jamais mettre cette clé dans un fichier du dépôt.
 | `commun` | données, calculs, graphiques, explications, polices libres (licence OFL) |
 | `outils` | le relevé et le coffre |
 | branche `donnees` | les chiffres, réécrits à chaque passage |
+
+## Avant de mettre en ligne un changement du site
+
+`node outils/tampon.mjs` (31/12) : sans ça, les navigateurs peuvent garder l'ancien style jusqu'à 10 minutes. Pas utile pour une simple note du journal.
