@@ -14,6 +14,7 @@ export function ficheProjet(id, hote, m) {
   const tete = h('header.dedans', h('div.miroir', dessine('')), disque, h('div.contenu', lien('a.retour', '', null, signe('gauche'), 'Tous les jeux'), h('div.qui', boule(p), h('h1', p.nom)), h('p.direct', h('b.nombre', String(n)), ' ', h('span', `étape${n > 1 ? 's' : ''} finie${n > 1 ? 's' : ''} sur ${p.etapes.length}`)), h('p.tend', 'En préparation, pas encore public'), quand));
   const S = [h('section.large', h('h2', 'Le jeu'), h('p.calme', typo(p.phrase))),
     h('section', h('h2', 'Où on en est'), h('ol.etapes', p.etapes.map((e) => h('li.' + e.etat, h('i', { 'aria-hidden': 'true' }), h('span', typo(e.nom)), h('small', MOT[e.etat]))))),
+    p.equipe.length ? h('section.large', h('h2', 'Qui fait quoi'), h('dl.equipe', p.equipe.map((x) => h('div', h('dt', typo(x.qui)), h('dd', typo(x.fait)))))) : null,
     p.attend.length ? h('section', h('h2', 'Attend une réponse'), h('ul.detail', p.attend.map((x) => h('li', typo(x))))) : null, journalDuJeu(p),
     p.reprise.length ? h('section.large.s-reprise', h('h2', 'Pour reprendre le travail'), h('p.sous', `Écrit pour l’IA ou la personne qui continue${NB}; l’outil du journal donne le même texte.`), p.reprise.map((r) => h('details', h('summary', h('b', typo(r.titre)), h('span.plus', { 'aria-hidden': 'true' })), h('ul.detail', r.lignes.map((x) => h('li', typo(x))))))) : null];
   hote.replaceChildren(tete, h('main.feuille', h('div.grille', S), h('footer.pied', lien('a', '', null, 'Tous les jeux'))));

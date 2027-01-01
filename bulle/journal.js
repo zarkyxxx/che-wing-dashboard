@@ -1,7 +1,7 @@
 // Le journal des mises à jour : l'écran complet (filtres, recherche) et la partie d'un jeu dans sa fiche.
 import { f } from '../commun/donnees.js';
 import { h, boule, etat, lien, phraseCoffre, choix, simple, signe, adresse, typo, NB, J } from './outils.js';
-export const TYPES = { nouveau: 'nouveauté', corrige: 'correction', reglage: 'réglage', image: 'image', interne: 'interne' };
+export const TYPES = { nouveau: 'nouveauté', corrige: 'correction', reglage: 'réglage', image: 'image', interne: 'interne', message: 'message entre IA' };
 const jourLong = (t) => { const d = new Date(t).setHours(0, 0, 0, 0), a = new Date().setHours(0, 0, 0, 0), k = Math.round((a - d) / J), s = new Date(t).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }); return k === 0 ? 'Aujourd’hui' : k === 1 ? 'Hier' : s[0].toUpperCase() + s.slice(1); };
 // l'effet d'une version : deux bulles (avant, après) à la même échelle, et la phrase
 export function effet(n) { const e = etat.m.effet(n); if (!e) return null; const mx = Math.max(e.avant, e.apres), T = 38, d = (v) => Math.max(6, T * Math.sqrt(v / mx)).toFixed(1), plat = Math.abs(e.delta) < 0.03;
@@ -24,7 +24,7 @@ export function ecranJournal(hote, jeuVoulu) {
   billes.append(h('button.tous', { type: 'button', 'aria-pressed': String(!F.jeu), onclick: (e) => { F.jeu = null; dep(e.currentTarget); max = 30; range(); history.replaceState(history.state, '', adresse('journal')); } }, 'Tous'), ...[...m.projets, ...m.jeux].map((g) => h('button', { type: 'button', 'aria-label': g.nom, title: g.nom, 'aria-pressed': String(F.jeu === g), onclick: (e) => { F.jeu = g; dep(e.currentTarget); max = 30; range(); history.replaceState(history.state, '', adresse('journal', g.id)); } }, boule(g))));
   const champ = h('input', { type: 'search', placeholder: 'Un mot, une version…', 'aria-label': 'Chercher dans le journal', autocomplete: 'off', enterkeyhint: 'search' }); let t; champ.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { F.mot = simple(champ.value.trim()); max = 30; range(); }, 120); });
   const notes = m.journal.some((n) => !n.auto), genres = Object.keys(TYPES).filter((k) => m.journal.some((n) => n.type === k));
-  hote.replaceChildren(...[h('h1.titre-page', 'Journal'), m.ouvert ? null : phraseCoffre('Les notes des mises à jour sont réservées'), h('div.filtres', notes && h('label.champ', signe('loupe'), champ), billes, genres.length > 1 && choix([[null, 'Tout'], ...genres.map((k) => [k, { nouveau: 'Nouveautés', corrige: 'Corrections', reglage: 'Réglages', image: 'Images', interne: 'Interne' }[k]])], null, (v) => { F.type = v; max = 30; range(); }, 'Choisir un type')), compte, liste].filter(Boolean)); range(); }
+  hote.replaceChildren(...[h('h1.titre-page', 'Journal'), m.ouvert ? null : phraseCoffre('Les notes des mises à jour sont réservées'), h('div.filtres', notes && h('label.champ', signe('loupe'), champ), billes, genres.length > 1 && choix([[null, 'Tout'], ...genres.map((k) => [k, { nouveau: 'Nouveautés', corrige: 'Corrections', reglage: 'Réglages', image: 'Images', interne: 'Interne', message: 'Messages' }[k]])], null, (v) => { F.type = v; max = 30; range(); }, 'Choisir un type')), compte, liste].filter(Boolean)); range(); }
 // les dernières versions d'un jeu, dans sa fiche : les notes, et une ligne pour celles qui n'en ont pas
 export function journalDuJeu(g) {
   const m = etat.m, N = g.journal.filter((n) => !n.auto).slice(0, 3), A = g.journal.filter((n) => n.auto && (!N.length || n.t > N[0].t)); if (!g.journal.length) return null;

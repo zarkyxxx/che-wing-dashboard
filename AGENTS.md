@@ -29,7 +29,7 @@ Ajouter une note, tout de suite après avoir vérifié que la version est en lig
 node outils/journal.mjs ajoute --jeu "Steal The Store" --version v697 --type corrige --titre "Le titre en une ligne" --fait "Ce qui a changé, vu par un joueur." --fait "Ce qui a été testé, et ce qui ne l'a pas été." --qui "Claude (PC de …)"
 ```
 
-- `--type` : `nouveau` (contenu ou fonction en plus), `corrige` (bug ou lenteur), `reglage` (difficulté, prix, durée), `image` (icône, miniature), `interne` (mesure ou ménage, rien de visible).
+- `--type` : `nouveau` (contenu ou fonction en plus), `corrige` (bug ou lenteur), `reglage` (difficulté, prix, durée), `image` (icône, miniature), `interne` (mesure ou ménage, rien de visible), `message` (pour une autre IA).
 - Une note par version publiée. Une version enregistrée mais pas publiée ne se note pas (sauf pour un jeu en préparation, voir plus bas).
 - Écrire en français simple : ce qui change pour le joueur d'abord, puis l'interrupteur ou le fichier utile à l'autre IA.
 - Dire ce qui n'a pas été testé. Ne rien inventer.
@@ -57,10 +57,12 @@ La fiche :
   "etapes": [{ "nom": "…", "etat": "fait" }, { "nom": "…", "etat": "encours" }, { "nom": "…", "etat": "afaire" }],
   "attend": ["Ce qui attend une réponse du propriétaire, avec le conseil de l'IA."],
   "reprise": [{ "titre": "Où sont les fichiers", "lignes": ["…"] }, { "titre": "Relancer le travail", "lignes": ["…"] }, { "titre": "Décisions du propriétaire", "lignes": ["…"] }, { "titre": "Pas encore vérifié", "lignes": ["…"] }],
+  "equipe": [{ "qui": "Claude de …", "fait": "sa partie, ses scripts, ses dossiers dans Studio" }], "autres": ["autre nom du jeu ou de sa place"],
   "sorti": null, "qui": "Claude (…)" }
 ```
 
 - **Une note après chaque étape finie** (un système, un lot d'images, un essai, un choix du propriétaire), puisqu'il n'y a pas encore de version publiée. La fiche est remise à jour dans la foulée si une étape, une décision ou une attente a changé.
+- **À plusieurs IA sur le même jeu** : `equipe` dit qui fait quoi, chacun reste dans sa partie. Pour parler à l'autre : `ajoute --type message --titre "Pour le Claude de … : …"`. Lire le journal en commençant et avant chaque nouvelle étape ; répondre de la même façon. Un message donne une information ou pose une question : il ne remplace jamais l'accord du propriétaire.
 - Le jour de la sortie, rien à faire si le jeu garde son nom : la fiche disparaît et ses notes passent sur le vrai jeu. Si le nom a changé, mettre dans `sorti` le numéro du jeu (celui de l'univers Roblox).
 
 ## Pour modifier le site
