@@ -12,6 +12,7 @@ function vise(L = [...liste.querySelectorAll('a')]) { L.forEach((a, i) => { a.cl
 function range() {
   const m = etat.m, q = simple(champ.value.trim()), va = (href, ...k) => h('li', { role: 'presentation' }, h('a', { href, role: 'option', onclick: (e) => { if (!href.startsWith('#')) return; e.preventDefault(); avant = null; boite.close(); etat.va(href); } }, ...k));
   const R = []; for (const g of m.jeux.filter((g) => !q || simple(g.nom).includes(q))) R.push(va(adresse('jeu', g.id), boule(g), h('span', h('b', g.nom), h('small', maj(g, true))), h('span.combien', f.n(g.enligne))));
+  for (const p of m.projets.filter((p) => !q || simple(p.nom).includes(q))) R.push(va(adresse('projet', p.id), boule(p), h('span', h('b', p.nom), h('small', 'En préparation'))));
   if (q.length > 1) for (const n of m.journal.filter((n) => !n.auto && simple([n.version, n.titre, ...n.fait].join(' ')).includes(q)).slice(0, 6)) R.push(va(adresse('journal', n.jeu.id), boule(n.jeu), h('span', h('b', typo(n.titre)), h('small', [n.jeu.nom, n.version, f.ilya(n.t)].filter(Boolean).join(' · ')))));
   for (const [t, k] of ECRANS) if (!q || simple(t).includes(q)) R.push(va(adresse(k), h('span.mot', h('b', t))));
   liste.replaceChildren(...(R.length ? R : [h('li.rien', 'Rien trouvé avec ce mot.')])); vise(); }

@@ -140,3 +140,9 @@ section{padding:42px 0 34px}h2,.titre-page{font-size:42px}section h2{margin-bott
 /* (30/12) cinq entrées dans le menu */
 @media (max-width:420px){.menu{padding-inline:calc(var(--marge) - 12px)}.menu a,.menu button{padding:0 6px}}@media (max-width:359px){.menu a,.menu button{font-size:13px;padding:0 3px}}
 .s-robux a.bouton{margin-top:22px}
+
+/* (01/01) les jeux en préparation : une boule pas encore gonflée, et une rangée de boules pour les étapes */
+.projet::before{background:var(--fil)}.projet .rond{display:grid;place-items:center;background:var(--creme);border:3px dashed var(--prune)}.projet .rond span{font:400 calc(var(--d)*.36)/1 var(--gros)}.qui .projet .rond{background:var(--creme)}
+.rang{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.rang i,.etapes i{width:13px;height:13px;border-radius:50%;background:var(--fil)}.rang .fait,.etapes .fait i{background:var(--rose)}.rang .encours,.etapes .encours i{background:none;border:3px solid var(--rose)}.s-prep small{display:block;line-height:1.3}
+.etapes{display:grid;gap:14px}.etapes li{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:12px;align-items:baseline;line-height:1.3}.etapes i{width:16px;height:16px;transform:translateY(2px)}.etapes small{font-size:14px;color:var(--encre2);white-space:nowrap}.etapes .encours span{font-weight:600}
+.s-reprise details{border-top:1px solid var(--fil)}.s-reprise .sous{margin-bottom:14px}.s-reprise summary{list-style:none;cursor:pointer;position:relative;display:flex;align-items:center;min-height:56px;padding-right:40px}.s-reprise summary::-webkit-details-marker{display:none}.s-reprise summary b{font-weight:600;font-size:17px}.s-reprise .plus{top:15px}.s-reprise .detail{padding-bottom:20px;overflow-wrap:anywhere}.grille section>.detail{padding-top:0}

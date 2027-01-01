@@ -52,7 +52,7 @@ function entre(L, t) { const u = t - H / 2, a = L.find((p) => p[0] <= u && u < p
 function pres(L, t, tol) { let b = null; for (const p of L) if (Math.abs(p[0] - t) <= tol && (!b || Math.abs(p[0] - t) < Math.abs(b[0] - t))) b = p; return b; }
 
 export async function charge() {
-  const [pub, ccu, etat, coffre, vers, jou, pu, bq, vt] = await Promise.all([lis('public.json'), lis('ccu.json'), lis('etat.json'), lis('prive.json'), lis('versions.json'), lis('journal.json', LOCAL ? '/donnees/' : BASE.replace('/donnees/', '/journal/')), fetch(PUBLIQUE).then((r) => r.json()).catch(() => null), cle() ? lis('banque.json') : null, cle() ? lis('ventes.json') : null]);
+  const JOURNAL = LOCAL ? '/donnees/' : BASE.replace('/donnees/', '/journal/'), [pub, ccu, etat, coffre, vers, jou, pu, bq, vt, prj] = await Promise.all([lis('public.json'), lis('ccu.json'), lis('etat.json'), lis('prive.json'), lis('versions.json'), lis('journal.json', JOURNAL), fetch(PUBLIQUE).then((r) => r.json()).catch(() => null), cle() ? lis('banque.json') : null, cle() ? lis('ventes.json') : null, cle() ? lis('projets.json', JOURNAL) : null]);
   if (!pub) throw new Error('Impossible de charger les chiffres. Vérifie ta connexion.');
   let pr = null, mauvaise = false; const c = cle(); if (c && coffre && pu) { try { pr = await ouvre(coffre, pu, c); } catch { mauvaise = true; } }
   let banque = null; if (pr && bq) try { banque = await ouvre(bq, pu, c); } catch {}
@@ -76,14 +76,19 @@ export async function charge() {
         pub7: { clics: som(P.pub.clics.slice(-7)), vues: som(P.pub.vues.slice(-7)), depense: som(P.pub.depense.slice(-7)) } }; } else o.resume = null;
     return o; });
 
+  // ---------- (01/01) les jeux en préparation, pas encore publics : une fiche écrite par les IA (outils/journal.mjs projet), chiffrée. Ils ne comptent dans aucun chiffre.
+  // Un projet sorti (même nom qu'un jeu public, ou « sorti » = son numéro) disparaît d'ici et ses notes passent sur le vrai jeu.
+  m.projets = []; const sortis = new Map(), nu = (s) => propre(s).normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g, '');
+  if (pr && prj) await Promise.all(prj.projets.map(async (x) => { try { const e = await ouvre(x.c, pu, c), g = m.jeux.find((y) => y.id === e.sorti || nu(y.nom) === nu(e.nom)); if (g) sortis.set(x.id, g); else m.projets.push({ id: x.id, projet: true, nom: e.nom, phrase: e.phrase, etapes: e.etapes || [], attend: e.attend || [], reprise: e.reprise || [], t: x.t, maj: x.maj, heures: [], journal: [] }); } catch {} })); m.projets.sort((a, b) => b.maj - a.maj);
+
   // ---------- journal des mises à jour : les notes écrites par les IA (outils/journal.mjs), complétées par les dates vues chez Roblox
-  m.journal = []; if (pr && jou) await Promise.all(jou.notes.map(async (x) => { try { const e = await ouvre(x.c, pu, c), g = m.jeux.find((y) => y.id === x.jeu); if (g) m.journal.push({ id: x.id, t: x.t, jeu: g, version: e.version, type: e.type, titre: e.titre, fait: e.fait || [], qui: e.qui, auto: false }); } catch {} }));
+  m.journal = []; if (pr && jou) await Promise.all(jou.notes.map(async (x) => { try { const e = await ouvre(x.c, pu, c), g = m.jeux.find((y) => y.id === x.jeu) || sortis.get(x.jeu) || m.projets.find((y) => y.id === x.jeu); if (g) m.journal.push({ id: x.id, t: x.t, jeu: g, version: e.version, type: e.type, titre: e.titre, fait: e.fait || [], qui: e.qui, auto: false }); } catch {} }));
   // (30/12) les mises à jour sans note : regroupées par jeu et par jour (« 3 mises à jour en ligne »), avec leurs numéros quand Roblox les a donnés
   // (30/12) seulement les vraies versions, numérotées : la date « modifié » de Roblox change aussi sans publication (« 7 mises à jour sans note » alors qu'il y en avait 2). Elle ne sert plus que pour un jeu sans aucune version connue.
   for (const g of m.jeux) { const paquet = new Map(), W = [...((vers && vers[g.id]) || [])].filter((x) => Array.isArray(x) && x[1]), L = W.length ? W : g.modifie ? [[g.modifie]] : []; g.vraies = W.length ? W[W.length - 1][0] : null;
     for (const [t, v] of L) { if (m.journal.some((n) => n.jeu === g && !n.auto && (v ? n.version === 'v' + v : Math.abs(n.t - t) < 9e5))) continue; const d = new Date(t).toDateString(), p = paquet.get(d) || { n: 0, t: 0, v: null, premier: v }; p.n++; if (t >= p.t) { p.t = t; p.v = v || null; } else if (v) p.premier = v; paquet.set(d, p); }
     for (const [d, p] of paquet) m.journal.push({ id: g.id + '-' + p.t, t: p.t, jeu: g, version: p.v ? 'v' + p.v : null, type: null, titre: p.n > 1 ? p.n + ' mises à jour en ligne' : 'Mise à jour en ligne', nombre: p.n, fait: [], qui: null, auto: true }); }
-  m.journal.sort((a, b) => b.t - a.t); for (const g of m.jeux) { g.journal = m.journal.filter((n) => n.jeu === g); g.derniere = Math.max(g.vraies || g.modifie || 0, g.journal[0]?.t || 0) || null; g.version = g.journal[0]?.version || null; }
+  m.journal.sort((a, b) => b.t - a.t); for (const g of m.jeux) { g.journal = m.journal.filter((n) => n.jeu === g); g.derniere = Math.max(g.vraies || g.modifie || 0, g.journal[0]?.t || 0) || null; g.version = g.journal[0]?.version || null; } for (const p of m.projets) p.journal = m.journal.filter((n) => n.jeu === p);
 
   const T = hist('total'); m.total.releves = T.s.map(([t, v]) => [t * 6e4, v]); const hm = new Map(); for (const g of m.jeux) for (const [t, v] of g.heures) hm.set(t, (hm.get(t) || 0) + v); m.total.heures = [...hm].sort((a, b) => a[0] - b[0]);
   const jj = new Map(); for (const [t, v] of m.total.heures) { const d = new Date(t).toISOString().slice(0, 10); jj.set(d, Math.max(v, jj.get(d) ?? 0)); } m.total.picsJour = [...jj].sort().map(([d, v]) => [Date.parse(d + 'T00:00Z'), v]);
@@ -127,7 +132,7 @@ export async function charge() {
     const ref = Math.max(...m.jeux.flatMap((x) => (x.prive?.arrivees || []).slice(-1).map((p) => p[0]))), jours = [...T].sort((a, b) => a[0] - b[0]), der = jours.filter((p) => p[0] > ref - n * J), // les mêmes jours pour tous les jeux
       s = {}; if (!der.length) return null; for (const [, x] of der) for (const k in x) s[k] = (s[k] || 0) + x[k]; const total = Object.values(s).reduce((a, b) => a + b, 0), pub = s.Pub || 0, somme = (x) => Object.values(x).reduce((a, b) => a + b, 0);
     return { total, pub, orga: total - pub, part: total ? 1 - pub / total : null, jours: der.length, fin: der[der.length - 1][0], L: Object.entries(s).filter((e) => e[1] > 0).map(([nom, v]) => ({ nom, v, part: v / total, pub: nom === 'Pub' })).sort((a, b) => b.v - a.v), serie: jours.map(([t, x]) => [t, somme(x) - (x.Pub || 0), x.Pub || 0]) }; };
-  m.vivant = () => m.direct && Date.now() - m.direct < 6e4; m.jeu = (id) => m.jeux.find((g) => String(g.id) === String(id)); return m;
+  m.vivant = () => m.direct && Date.now() - m.direct < 6e4; m.jeu = (id) => m.jeux.find((g) => String(g.id) === String(id)); m.projet = (id) => m.projets.find((p) => p.id === id); return m;
 }
 // retours : moyenne des derniers jours, pesée par le nombre de joueurs (un jour à 2 joueurs ne doit pas donner « 50 % »). Moins de 30 joueurs : pas assez pour conclure.
 function pondere(R, P, n) { let a = 0, b = 0; for (const [t, v] of R.slice(-n)) { const p = P.find((x) => x[0] === t); if (p) { a += v * p[1]; b += p[1]; } } return b >= 30 ? a / b : null; }

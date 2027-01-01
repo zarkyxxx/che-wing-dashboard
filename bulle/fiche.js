@@ -16,6 +16,11 @@ function cent(v) { const n = Math.round(v * 100), g = h('div.cent', { role: 'img
 const revient = (v, texte, mot) => h('div.revient', v == null ? null : [cent(v), h('b', v > 0 && v < 0.005 ? 'moins de 1' : f.n(v * 100), h('small', ' sur 100'))], ...quoi(texte, mot), v == null ? h('p.manque', 'Pas encore assez de joueurs pour le savoir.') : null);
 const mot = (n) => (n > 1 ? 'joueurs en ligne' : n ? 'joueur en ligne' : 'personne en ce moment');
 
+// le disque géant : la créature, en haut à droite, tient par la bouche une bulle qui remplit l'écran
+export function pose(tete, disque) {
+  const W = tete.clientWidth, HH = tete.clientHeight, gd = etat.grand, haut = parseFloat(getComputedStyle(tete).paddingTop) || 0, ray = gd ? Math.max(W * 0.86, HH * 0.62) : Math.max(W * 0.8, 300), L = gd ? Math.min(W * 0.31, 250) : Math.min(W * 0.27, 170), a = (-60 * Math.PI) / 180, cx = W - (gd ? 26 : 8) - L * 0.68 - ray * Math.cos(a), cy = haut + (gd ? 48 : 18) + L * 0.61 - ray * Math.sin(a), z = tete.querySelector('.miroir'), cote = (L / 305) * 420;
+  Object.assign(disque.style, { width: 2 * ray + 'px', height: 2 * ray + 'px', left: cx - ray + 'px', top: cy - ray + 'px' }); Object.assign(z.style, { width: cote + 'px', height: cote + 'px', left: cx + ray * Math.cos(a) + 'px', top: cy + ray * Math.sin(a) + 'px' }); }
+
 export function fiche(id, hote0) {
   const m = etat.m, g = m.jeu(id), P = g.prive, r = g.resume, bord = marge(), apres = [], mois = (L) => (L || []).slice(-28), rep = (j) => m.reperes(g, j).map((e) => ({ t: e.t, nom: typo(e.nom) }));
   const n = h('b.nombre'), l = h('span'), d = h('p.tend'), u = h('p.tend.maj'), disque = h('div.disque');
@@ -39,9 +44,7 @@ export function fiche(id, hote0) {
   if (P && r.pub7.depense > 0) S.push(h('section.s-pub', h('h2', 'La pub, sur 7 jours'), h('div.faits', chiffre(f.dollar(r.pub7.depense), 'dépensés', 'pubDepense'), chiffre(f.court(r.pub7.clics), 'clics', 'pubClics'), chiffre(f.court(r.pub7.vues), 'affichages', 'pubVues'))));
   const s = m.jeux[(m.jeux.indexOf(g) + 1) % m.jeux.length], bas = h('footer.pied', lien('a.suivant', 'jeu', s.id, boule(s), h('span', h('small', 'Jeu suivant'), h('b', s.nom))), h('p', `Chiffres relevés ${f.ilya(m.maj)}, à ${f.heure(m.maj)}.`));
   hote0.replaceChildren(tete, h('main.feuille', h('div.grille', S), bas));
-  // le disque géant : la créature, en haut à droite, tient par la bouche une bulle qui remplit l'écran
-  const W = tete.clientWidth, HH = tete.clientHeight, gd = etat.grand, haut = parseFloat(getComputedStyle(tete).paddingTop) || 0, ray = gd ? Math.max(W * 0.86, HH * 0.62) : Math.max(W * 0.8, 300), L = gd ? Math.min(W * 0.31, 250) : Math.min(W * 0.27, 170), a = (-60 * Math.PI) / 180, cx = W - (gd ? 26 : 8) - L * 0.68 - ray * Math.cos(a), cy = haut + (gd ? 48 : 18) + L * 0.61 - ray * Math.sin(a), z = tete.querySelector('.miroir'), cote = (L / 305) * 420;
-  Object.assign(disque.style, { width: 2 * ray + 'px', height: 2 * ray + 'px', left: cx - ray + 'px', top: cy - ray + 'px' }); Object.assign(z.style, { width: cote + 'px', height: cote + 'px', left: cx + ray * Math.cos(a) + 'px', top: cy + ray * Math.sin(a) + 'px' });
+  pose(tete, disque);
   const [pic, rec] = hote0.querySelectorAll('.s-courbe .fait');
   const vif = () => { pic.firstChild.textContent = f.n(g.pic24); if (g.record.v) { rec.firstChild.textContent = f.n(g.record.v); rec.querySelector('.quoi span').textContent = nomRecord(); } compte(n, g.enligne); l.textContent = mot(g.enligne); const c = compare(g.enligne, g.hier); d.textContent = c ? `${c.join(' ')} à la même heure (${f.n(g.hier)})` : ''; u.textContent = maj(g, true); if (courbe && duree < 28) courbe.maj(pts(duree)); };
   trace(duree); apres.forEach((x) => x()); vif(); return { id: String(g.id), maj: vif, disque, tete }; }

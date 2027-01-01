@@ -10,6 +10,7 @@ import { ecranJournal, dernieres } from './journal.js';
 import { ecranComparer } from './comparer.js';
 import { chercher } from './cherche.js';
 import { fiche, robux } from './fiche.js';
+import { ficheProjet, enPreparation } from './projet.js';
 import { $, h, etat, adresse, lis, lien, boule, choix, DUREES_D, DIRECT, marge, phraseCoffre, compare, maj, signe, typo, H, J, NB } from './outils.js';
 
 let m, scene, page = null, ecran = null, lignes = new Map(), courbeG = null, duree = DIRECT, comparaison = null; const hauteurs = {}, large = matchMedia('(min-width:1000px)');
@@ -28,16 +29,16 @@ function remplis(vif) {
 const enveloppe = (e) => { if (e) e.classList.add('s-origine'); return e || ''; };
 const SENS = { bien: 'en hausse', mal: 'en baisse' };
 function bouge() { const L = m.essentiel(6).filter((p) => p.jeu).slice(0, 4); return L.length ? h('ul.bouge', L.map((p) => h('li', lien('a', 'jeu', p.jeu.id, boule(p.jeu), h('span', h('b', p.jeu.nom, SENS[p.ton] && signe(p.ton, SENS[p.ton])), p.texte))))) : h('p.calme', m.total.heures.length < 48 ? 'Pas encore assez de relevés pour voir ce qui bouge.' : `Rien de spécial${NB}: tout est dans les habitudes.`); }
-const ptsG = () => (duree === 28 ? m.total.picsJour.slice(-28) : m.courbe(m.total, duree)), optG = () => ({ pas: duree === 28 ? J : duree < 1 ? 6e5 : H, fin: duree !== 28, bord: marge(), evenements: m.journal.filter((n) => n.t > Date.now() - duree * J).map((n) => ({ t: n.t, nom: `${n.jeu.nom}${n.version ? ' ' + n.version : ''}${NB}: ${typo(n.titre)}` })) });
+const ptsG = () => (duree === 28 ? m.total.picsJour.slice(-28) : m.courbe(m.total, duree)), optG = () => ({ pas: duree === 28 ? J : duree < 1 ? 6e5 : H, fin: duree !== 28, bord: marge(), evenements: m.journal.filter((n) => !n.jeu.projet && n.t > Date.now() - duree * J).map((n) => ({ t: n.t, nom: `${n.jeu.nom}${n.version ? ' ' + n.version : ''}${NB}: ${typo(n.titre)}` })) });
 function accueil() {
-  const hote = h('div.bord'); $('p-accueil').replaceChildren(
-    h('section.s-jeux', m.mauvaiseCle && phraseCoffre(), h('h2', 'Qui joue à quoi'), h('div', { id: 'liste' })),
+  const hote = h('div.bord'); $('p-accueil').replaceChildren(...[
+    h('section.s-jeux', m.mauvaiseCle && phraseCoffre(), h('h2', 'Qui joue à quoi'), h('div', { id: 'liste' })), m.projets.length && enPreparation(m.projets),
     h('section.s-bouge', h('h2', 'Ce qui a bougé'), bouge()),
     h('section.s-courbe', h('div.titre', h('h2', 'Tout le groupe'), choix(DUREES_D, duree, (v) => { duree = v; courbeG.maj(ptsG(), optG()); }, 'Durée de la courbe')), hote),
     h('section.s-robux', h('h2', 'Robux gagnés'), m.ouvert ? robux(m.total.robux, m.total.robuxAuj) : phraseCoffre(), m.ouvert && lien('a.bouton', 'argent', null, 'La banque et les ventes')),
     m.ouvert && enveloppe(origine(m, null, { lien: (g) => adresse('jeu', g.id) })),
     h('section.s-maj', h('h2', 'Dernières mises à jour'), dernieres()),
-    h('footer.pied', h('p.devise2', { lang: 'en' }, 'We chew gum and create worlds.'), h('p.releve')));
+    h('footer.pied', h('p.devise2', { lang: 'en' }, 'We chew gum and create worlds.'), h('p.releve'))].filter(Boolean));
   liste(); courbeG = gomme(hote, { points: ptsG(), nom: 'Joueurs en ligne, tout le groupe', unite: 'joueurs', hauteur: etat.grand ? 300 : 230, ...optG() }); }
 // ---------- l'argent (30/12, « c'est où la banque, je trouve pas » : elle était 2 écrans et demi plus bas sur l'accueil)
 function ecranArgent(hote) { hote.replaceChildren(...[h('h1.titre-page', 'Argent'), m.ouvert ? null : phraseCoffre('La banque et les ventes sont réservées'), enveloppe(banque(m)), m.ouvert && h('section.s-robux', h('h2', 'Robux gagnés'), robux(m.total.robux, m.total.robuxAuj)), ventes(null)].filter(Boolean)); }
@@ -59,9 +60,9 @@ const TITRES = { accueil: 'Che-wing Industries', argent: 'Argent · Che-wing Ind
 etat.va = (href, rond) => { const img = rond?.querySelector('img')?.src, de = rond && { ...geo(rond), img }; hauteurs[cleEcran()] = scrollY; if (href === location.hash) return; if (!lis0(href).length && history.state?.dela && page) { history.back(); return; } history.pushState({ dela: ecran === 'accueil' && !page }, '', href); route(de); };
 const lis0 = (href) => Object.keys(Object.fromEntries(href.slice(1).split('&').filter((x) => x && !x.startsWith('cle=')).map((x) => [x, 1]))), cleEcran = () => (page ? 'jeu' + page.id : ecran);
 async function route(de, garde) {
-  const r = lis(), g = r.jeu && m.jeu(r.jeu), but = g ? 'jeu' : 'argent' in r ? 'argent' : 'journal' in r ? 'journal' : 'comparer' in r ? 'comparer' : 'accueil', R = document.documentElement;
+  const r = lis(), g = (r.jeu && m.jeu(r.jeu)) || (r.projet && m.projet(r.projet)), but = g ? 'jeu' : 'argent' in r ? 'argent' : 'journal' in r ? 'journal' : 'comparer' in r ? 'comparer' : 'accueil', R = document.documentElement;
   if (g && page?.id === String(g.id) && !garde) return; const avant = page, venait = ecran; R.dataset.ecran = but; document.title = g ? g.nom + ' · Che-wing Industries' : TITRES[but]; document.querySelector('meta[name=theme-color]').setAttribute('content', '#1C0017'); for (const a of document.querySelectorAll('[data-vers]')) a.toggleAttribute('aria-current', a.dataset.vers === but); for (const a of document.querySelectorAll('[data-vers][aria-current]')) a.setAttribute('aria-current', 'page');
-  if (g) { $('commun').hidden = true; $('jeu').hidden = false; comparaison = null; page = fiche(g.id, $('jeu')); scrollTo(0, 0);
+  if (g) { $('commun').hidden = true; $('jeu').hidden = false; comparaison = null; page = (g.projet ? ficheProjet : fiche)(g.id, $('jeu'), m); scrollTo(0, 0);
     if (de && !calme.matches) { const p = page; p.tete.classList.add('attend'); entre($('jeu').querySelector('.feuille'), 160); const v = await voile(de, geo(p.disque), de.img, 460); p.tete.classList.remove('attend'); v.remove(); } return; }
   const d = avant && geo(avant.disque); page = null; $('jeu').hidden = true; $('jeu').replaceChildren(); $('commun').hidden = false; ecran = but; comparaison = null; for (const k of ['accueil', 'argent', 'journal', 'comparer']) $('p-' + k).hidden = k !== but;
   if (but === 'argent') { ecranArgent($('ecran-argent')); $('bandeau').firstChild.textContent = 'Argent'; } else if (but === 'journal') { ecranJournal($('ecran-journal'), r.journal); $('bandeau').firstChild.textContent = 'Journal'; } else if (but === 'comparer') { comparaison = ecranComparer($('ecran-comparer'), r.comparer.split(',')); $('bandeau').firstChild.textContent = 'Comparer'; } else { liste(); if (duree < 28) courbeG?.maj(ptsG()); }

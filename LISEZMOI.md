@@ -21,6 +21,7 @@ Site : https://zarkyxxx.github.io/che-wing-dashboard/
 Ne jamais mettre cette clé dans un fichier du dépôt.
 
 ## Bon à savoir
+- **Jeu en préparation** (01/01) : `node outils/journal.mjs projet --fichier fiche.json`, détails dans `AGENTS.md`. Fiches chiffrées dans `projets.json`, branche `journal` ; affichage dans `bulle/projet.js`. Visible seulement avec le lien complet.
 - **Nouveau jeu** : rien à faire, il apparaît dès qu'il est public dans le groupe. Sa couleur se choisit dans `commun/donnees.js` (`COULEURS`).
 - **Changer le lien secret** : refaire une paire de clés avec `outils/coffre.mjs` (`nouvelle()`), remplacer `outils/cle_publique.json`, puis relancer le relevé.
 - GitHub coupe un robot programmé si le dépôt ne bouge pas pendant 60 jours : il prévient par mail, et un bouton « Enable workflow » le relance.

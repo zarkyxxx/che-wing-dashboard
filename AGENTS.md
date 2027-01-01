@@ -9,7 +9,7 @@ Il contient aussi le **journal des mises à jour**, partagé entre toutes les IA
 2. Mettre la clé du groupe dans le fichier `.che-wing-cle` du dossier personnel (voir plus bas).
 3. Recopier les deux règles ci-dessous dans le fichier de consignes **personnel** de l'IA (`~/.claude/CLAUDE.md` pour Claude Code), avec le chemin complet du dépôt. Elles valent alors pour tous les jeux du groupe, actuels et à venir, sans rien refaire à chaque jeu.
 
-Un nouveau jeu public du groupe apparaît tout seul sur le site.
+Un nouveau jeu public du groupe apparaît tout seul sur le site. Un jeu pas encore public a besoin d'une fiche : voir « Un jeu en préparation ».
 
 ## Avant de travailler sur un jeu
 
@@ -30,13 +30,38 @@ node outils/journal.mjs ajoute --jeu "Steal The Store" --version v697 --type cor
 ```
 
 - `--type` : `nouveau` (contenu ou fonction en plus), `corrige` (bug ou lenteur), `reglage` (difficulté, prix, durée), `image` (icône, miniature), `interne` (mesure ou ménage, rien de visible).
-- Une note par version publiée. Une version enregistrée mais pas publiée ne se note pas.
+- Une note par version publiée. Une version enregistrée mais pas publiée ne se note pas (sauf pour un jeu en préparation, voir plus bas).
 - Écrire en français simple : ce qui change pour le joueur d'abord, puis l'interrupteur ou le fichier utile à l'autre IA.
 - Dire ce qui n'a pas été testé. Ne rien inventer.
 - Jamais de mot de passe, de clé, de nom réel ni d'adresse.
 - `--essai` montre la note sans l'envoyer. `--remplace <id>` corrige une note, `retire <id>` l'enlève.
 
 La note apparaît sur le site dans la minute, avec son effet sur le nombre de joueurs quelques heures plus tard. Écrire demande un accès en écriture à ce dépôt ; les notes sont chiffrées, elles ne se lisent qu'avec la clé.
+
+## Un jeu en préparation, pas encore public (01/01/2027)
+
+Dès qu'un nouveau jeu est commencé, il a sa fiche sur le site (« En préparation » sur l'accueil), pour que n'importe quelle IA du groupe puisse reprendre le travail. La fiche est chiffrée, nom compris : ce dépôt est public, ne jamais écrire le nom du jeu en clair ici.
+
+```
+node outils/journal.mjs projets                                  la liste
+node outils/journal.mjs lis --jeu "Son nom"                      la fiche, puis les notes
+node outils/journal.mjs projet --fichier fiche.json              créer ou mettre à jour (--essai : sans envoyer)
+node outils/journal.mjs projet --jeu "Son nom"                   rend la fiche actuelle, à modifier puis à renvoyer
+node outils/journal.mjs ajoute --jeu "Son nom" --type interne …  une note, sans --version
+```
+
+La fiche :
+
+```json
+{ "nom": "…", "phrase": "Le jeu en trois ou quatre phrases simples.",
+  "etapes": [{ "nom": "…", "etat": "fait" }, { "nom": "…", "etat": "encours" }, { "nom": "…", "etat": "afaire" }],
+  "attend": ["Ce qui attend une réponse du propriétaire, avec le conseil de l'IA."],
+  "reprise": [{ "titre": "Où sont les fichiers", "lignes": ["…"] }, { "titre": "Relancer le travail", "lignes": ["…"] }, { "titre": "Décisions du propriétaire", "lignes": ["…"] }, { "titre": "Pas encore vérifié", "lignes": ["…"] }],
+  "sorti": null, "qui": "Claude (…)" }
+```
+
+- **Une note après chaque étape finie** (un système, un lot d'images, un essai, un choix du propriétaire), puisqu'il n'y a pas encore de version publiée. La fiche est remise à jour dans la foulée si une étape, une décision ou une attente a changé.
+- Le jour de la sortie, rien à faire si le jeu garde son nom : la fiche disparaît et ses notes passent sur le vrai jeu. Si le nom a changé, mettre dans `sorti` le numéro du jeu (celui de l'univers Roblox).
 
 ## Pour modifier le site
 
