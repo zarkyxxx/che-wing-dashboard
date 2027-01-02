@@ -42,16 +42,18 @@ async function prives(ids, cle) {
   // (30/12) Roblox refuse au-delà de quelques dizaines de demandes par minute : une toutes les 2,2 s, et on réessaie (avant : 29 mesures sur 144 perdues)
   const file_ = async () => { const t = Math.max(Date.now(), tour); tour = t + 2200; await dors(t - Date.now()); }, sur = async (fn) => { for (let k = 0; ; k++) try { return await fn(); } catch (e) { if (k >= 4 || /^40[134]/.test(e.message)) throw e; await dors(6000 * (k + 1)); } };
   const demande = async (id, corps) => { let r = await sur(async () => { await file_(); return J(`${B}v1/universes/${id}/metrics`, { method: 'POST', headers: T, body: JSON.stringify(corps) }); }); for (let k = 0; k < 12 && !r.done; k++) { await dors(2500); r = await sur(() => J(B + r.path, { headers: T })); } if (r.error || !r.done) throw new Error('requête ' + (r.error?.code || 'trop longue')); return r.response?.values || []; };
-  const o = {}, rates = [], file = ids.flatMap((id) => [...MESURES.map((m) => [id, m]), [id, ['Sources']], [id, ['SourcesD']]]);
+  const o = {}, rates = [], file = ids.flatMap((id) => [...MESURES.map((m) => [id, m]), [id, ['Sources']], [id, ['SourcesD']], [id, ['Recompenses']]]);
   await Promise.all([1, 2, 3].map(async () => { while (file.length) { const [id, [m, g, j]] = file.shift(); const x = (o[id] ||= {});
     try {
       if (m === 'Sources') { const f = new Date(Math.floor(Date.now() / 864e5) * 864e5); x.Sources = (await demande(id, { metric: 'UniqueUsersWithPlaySessions', granularity: 'None', breakdown: ['AcquisitionSource'], startTime: z(new Date(f - 7 * 864e5)), endTime: z(f) })).map((v) => [v.breakdowns[0].value, v.dataPoints[0]?.value || 0]); continue; }
       // (30/12) la même chose jour par jour, pour voir l'organique et la pub bouger : [jour de départ, { source : [joueurs…] }]
       if (m === 'SourcesD') { const d = new Date(Math.floor(Date.now() / 864e5 - 28) * 864e5), s = {}; for (const v of await demande(id, { metric: 'UniqueUsersWithPlaySessions', granularity: 'OneDay', breakdown: ['AcquisitionSource'], startTime: z(d), endTime: z(fin) })) { const a = []; for (const p of v.dataPoints || []) a[Math.round((Date.parse(p.time) - d) / 864e5)] = p.value; s[v.breakdowns[0].value] = Array.from(a, (y) => y ?? null); } x.SourcesD = [d.toISOString().slice(0, 13), s]; continue; }
+      // (02/01) Creator Rewards qui arrivent : seulement les jours « Projected ». Roblox les confirme au bout de 60 jours, puis ils passent dans « en attente » (banque.json) : les compter encore ferait doublon. [[jour, Robux]]
+      if (m === 'Recompenses') { const d = new Date(Math.floor(Date.now() / 864e5 - 120) * 864e5); x.Recompenses = ((await demande(id, { metric: 'PayoutRobuxV2', granularity: 'OneDay', startTime: z(d), endTime: z(fin) }))[0]?.dataPoints || []).filter((p) => p.status === 'Projected' && p.value).map((p) => [p.time.slice(0, 10), Math.round(p.value)]); continue; }
       const pas = g === 'H' ? 36e5 : 864e5, deb = g === 'H' ? new Date(fin - j * 864e5) : new Date(Math.floor(Date.now() / 864e5 - j) * 864e5), a = [];
       for (const p of (await demande(id, { metric: m, granularity: g === 'H' ? 'OneHour' : 'OneDay', startTime: z(deb), endTime: z(fin) }))[0]?.dataPoints || []) a[Math.round((Date.parse(p.time) - deb) / pas)] = Math.round(p.value * 1e4) / 1e4;
       x[m + g] = [deb.toISOString().slice(0, 13), Array.from(a, (v) => v ?? null)];
-    } catch (e) { x[m + (g || '')] = null; if (!/^Thumbnail/.test(m)) rates.push(id + ' ' + m + (g || '')); // l'accueil est un plus : son absence ne bloque pas le reste
+    } catch (e) { x[m + (g || '')] = null; if (!/^(Thumbnail|Recompenses)/.test(m)) rates.push(id + ' ' + m + (g || '')); // l'accueil et les Creator Rewards sont un plus : leur absence ne bloque pas le reste
       console.log('manque', id, m + (g || ''), e.message.slice(0, 60)); if (/^40[13]/.test(e.message)) refus++; } } }));
   if (refus > ids.length * 8) throw new Error('clé Roblox refusée (droits ou jeux manquants)'); return { maj: new Date().toISOString(), jeux: o, manque: rates };
 }

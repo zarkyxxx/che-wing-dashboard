@@ -76,6 +76,10 @@ export async function charge() {
         pub7: { clics: som(P.pub.clics.slice(-7)), vues: som(P.pub.vues.slice(-7)), depense: som(P.pub.depense.slice(-7)) } }; } else o.resume = null;
     return o; });
 
+  // ---------- (02/01) Creator Rewards qui arrivent, tous jeux réunis : gagnés, mais pas encore confirmés par Roblox (60 jours). null tant que le relevé ne les donne pas.
+  m.recompenses = null; if (pr) { const L = m.jeux.map((g) => ({ jeu: g, L: pr.jeux[g.id]?.Recompenses })), su = L.filter((x) => x.L); if (su.length) { const jeux = su.map((x) => ({ jeu: x.jeu, v: som(x.L) })).filter((x) => x.v > 0).sort((a, b) => b.v - a.v), dates = su.flatMap((x) => x.L.map((p) => p[0])).sort();
+    m.recompenses = { jeux, total: jeux.reduce((a, x) => a + x.v, 0), manque: L.filter((x) => !x.L).map((x) => x.jeu.nom), premier: dates.length ? Date.parse(dates[0] + 'T00:00Z') + 60 * J : null }; } }
+
   // ---------- (01/01) les jeux en préparation, pas encore publics : une fiche écrite par les IA (outils/journal.mjs projet), chiffrée. Ils ne comptent dans aucun chiffre.
   // Un projet sorti (même nom qu'un jeu public, ou « sorti » = son numéro) disparaît d'ici et ses notes passent sur le vrai jeu.
   m.projets = []; const sortis = new Map(), nu = (s) => propre(s).normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g, '');

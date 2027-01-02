@@ -12,6 +12,7 @@ Site : https://zarkyxxx.github.io/che-wing-dashboard/
 - **En direct** : toutes les 10 secondes quand la page est regardée ; la courbe « Direct » montre les 3 dernières heures.
 - **Historique** : le robot GitHub (onglet Actions, « Relevé ») passe toutes les 10 minutes environ, sans aucun PC allumé : « Relais » (`relance.yml`) le demande puis se reprogramme (délai réglé dans Settings > Environments > attente).
 - **Chiffres privés** : lus chez Roblox avec une clé en **lecture seule**, rangée dans les secrets du dépôt sous le nom `ROBLOX_CLE`.
+- **Creator Rewards qui arrivent** (02/01) : dans la banque, comptés dans le total. Mesure `PayoutRobuxV2`, absente de la liste officielle de Roblox mais lisible avec la même clé ; on ne garde que les jours « Projected » (pas encore confirmés). Une fois confirmés, au bout de 60 jours, ils passent dans « en attente ».
 - « Robux » veut dire : gagnés par le groupe, part de Roblox enlevée. Les journées de Roblox vont de 1 h à 1 h du matin en France (2 h l'été), et une journée apparaît une fois finie.
 
 ## Poser ou changer la clé Roblox
